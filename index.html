@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create 机械动力物品图鉴</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brass: {
+              300: '#f0ce8d',
+              400: '#e2b565',
+              500: '#d4a359',
+              600: '#b3823c',
+              700: '#8a6229',
+            },
+            copper: {
+              400: '#e88b68',
+              500: '#c86d4d',
+              600: '#a35236',
+            },
+            andesite: {
+              700: '#35373c',
+              800: '#26282c',
+              900: '#1c1d20',
+              950: '#141517',
+            },
+            ponder: {
+              bg: '#152538',
+              grid: '#1e3652',
+              accent: '#57a8ff',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 白天工程图纸风背景 */
+    body {
+      background-color: #f6f4ef;
+      background-image: 
+        linear-gradient(to right, rgba(180, 130, 60, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(180, 130, 60, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(180, 130, 60, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(180, 130, 60, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+      color: #27272a;
+    }
+
+    /* Ponder Blueprint Background - Light Mode */
+    .ponder-blueprint {
+      background-color: #eef5fc;
+      background-image: 
+        linear-gradient(to right, rgba(37, 99, 235, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.09) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #edeae2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #b3823c;
+    }
+
+    /* Gear Rotation Animation */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverseSlow {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .animate-gear {
+      animation: spinSlow 24s linear infinite;
+    }
+    .animate-gear-reverse {
+      animation: spinReverseSlow 18s linear infinite;
+    }
+
+    /* Brass Border Glow - Light Mode */
+    .brass-card {
+      border: 1px solid rgba(180, 130, 60, 0.32);
+      box-shadow: 0 4px 16px -2px rgba(28, 25, 23, 0.07), inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .brass-card:hover {
+      border-color: rgba(180, 130, 60, 0.85);
+      box-shadow: 0 12px 24px -4px rgba(28, 25, 23, 0.12), 0 0 12px rgba(212, 163, 89, 0.22);
+      transform: translateY(-2px);
+    }
+
+    /* Pixelated image rendering for MC icons */
+    .pixelated {
+      image-rendering: pixelated;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brass-400 selection:text-zinc-900">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-brass-500/30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3.5 gap-3">
+        <!-- Brand / Logo -->
+        <div class="flex items-center gap-3">
+          <div class="relative w-11 h-11 rounded-xl bg-gradient-to-br from-brass-400 to-brass-600 p-0.5 shadow-sm flex items-center justify-center overflow-hidden">
+            <div class="w-full h-full bg-amber-50 rounded-[10px] flex items-center justify-center relative">
+              <svg class="w-7 h-7 text-brass-600 animate-gear" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-amber-900">Create 机械动力图鉴</h1>
+              <span id="itemCountBadge" class="px-2 py-0.5 text-xs font-mono font-semibold rounded-md bg-amber-100 text-amber-800 border border-brass-500/40">
+                2 项
+              </span>
+            </div>
+            <p class="text-xs text-zinc-500 hidden sm:block">Create Mod 自定义方块、动力学组件与工艺档案库</p>
+          </div>
+        </div>
+
+        <!-- Action Toolbar -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="exportHtmlBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-brass-500 hover:bg-brass-600 text-white shadow-sm transition" title="将当前所有图片和数据打包为独立 HTML 文件永久保存">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>保存独立 HTML</span>
+          </button>
+
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-300 shadow-2xs transition">
+            <i class="fa-solid fa-file-import text-brass-600"></i>
+            <span class="hidden md:inline">导入 JSON</span>
+            <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+          </label>
+
+          <button id="exportJsonBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-300 shadow-2xs transition">
+            <i class="fa-solid fa-file-export text-brass-600"></i>
+            <span class="hidden md:inline">导出 JSON</span>
+          </button>
+
+          <button id="clearAllBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white hover:bg-red-50 text-zinc-600 hover:text-red-600 border border-zinc-300 hover:border-red-300 transition" title="清空图鉴">
+            <i class="fa-solid fa-trash-can text-copper-500"></i>
+            <span class="hidden lg:inline">清空</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Search & Filter Controls Bar -->
+    <section id="controlsSection" class="mb-6 space-y-4">
+      <div class="flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+          <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="搜索物品名称、英文 ID、合成材料或用途说明..." 
+            class="w-full pl-10 pr-9 py-2.5 bg-white border border-zinc-300 focus:border-brass-500 rounded-xl text-sm text-zinc-800 placeholder-zinc-400 shadow-2xs focus:outline-none focus:ring-2 focus:ring-brass-500/20 transition"
+          />
+          <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 text-xs">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <select id="stressFilter" class="px-3.5 py-2.5 bg-white border border-zinc-300 focus:border-brass-500 rounded-xl text-sm text-zinc-700 shadow-2xs focus:outline-none cursor-pointer">
+            <option value="all">⚡ 全部应力属性</option>
+            <option value="generator">🟢 产能设备 (Generates SU)</option>
+            <option value="consumer">🟠 耗能设备 (Consumes SU)</option>
+            <option value="none">⚪ 无应力 / 辅助组件</option>
+          </select>
+
+          <select id="sortSelect" class="px-3.5 py-2.5 bg-white border border-zinc-300 focus:border-brass-500 rounded-xl text-sm text-zinc-700 shadow-2xs focus:outline-none cursor-pointer">
+            <option value="newest">🕒 最新录入</option>
+            <option value="name">🔤 名称排序</option>
+            <option value="stressHigh">📈 应力数值从高到低</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1" id="categoryTabs"></div>
+    </section>
+
+    <!-- EMPTY STATE -->
+    <section id="emptyState" class="hidden my-12 flex-col items-center justify-center text-center px-6 py-16 rounded-2xl bg-white/80 border-2 border-dashed border-brass-500/40 relative overflow-hidden shadow-sm">
+      <div class="pointer-events-none absolute -top-12 -right-12 text-brass-500/10">
+        <i class="fa-solid fa-gear text-[180px] animate-gear"></i>
+      </div>
+      <div class="pointer-events-none absolute -bottom-16 -left-12 text-copper-500/10">
+        <i class="fa-solid fa-gear text-[200px] animate-gear-reverse"></i>
+      </div>
+
+      <div class="w-20 h-20 rounded-2xl bg-amber-50 border border-brass-500/40 flex items-center justify-center mb-5 shadow-inner relative">
+        <i class="fa-solid fa-compass-drafting text-3xl text-brass-600"></i>
+        <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-copper-500 text-white text-xs flex items-center justify-center shadow">
+          0
+        </span>
+      </div>
+
+      <h2 class="text-xl sm:text-2xl font-bold text-zinc-800 mb-2">图鉴目前为空</h2>
+      <p class="text-sm sm:text-base text-zinc-500 max-w-md leading-relaxed">
+        请在左侧对话框告诉我你想添加的《机械动力》物品，我会直接为你录入到图鉴中。
+      </p>
+    </section>
+
+    <!-- NO SEARCH RESULTS STATE -->
+    <section id="noResultsState" class="hidden my-10 flex-col items-center justify-center text-center px-6 py-14 rounded-2xl bg-white/80 border border-zinc-200 shadow-sm">
+      <i class="fa-solid fa-filter-circle-xmark text-3xl text-zinc-400 mb-3"></i>
+      <h3 class="text-lg font-semibold text-zinc-800 mb-1">未找到匹配的机械动力物品</h3>
+      <p class="text-sm text-zinc-500 mb-4">请尝试更换搜索关键词或重置分类筛选条件。</p>
+      <button onclick="resetFilters()" class="px-4 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-medium transition">
+        重置所有筛选
+      </button>
+    </section>
+
+    <!-- ITEMS GRID -->
+    <section id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></section>
+  </main>
+
+  <!-- FULL PAGE VIEW: ITEM DETAIL PAGE -->
+  <main id="detailPageView" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="mb-6 flex items-center justify-between gap-4 pb-4 border-b border-brass-500/30">
+      <button onclick="closeDetailPage()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-900 border border-brass-500/40 text-sm font-semibold shadow-sm transition">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>返回图鉴列表</span>
+      </button>
+      <div class="flex items-center gap-2 text-sky-700 text-xs font-mono uppercase tracking-widest">
+        <i class="fa-solid fa-book-open"></i>
+        <span>CREATE // 物品详细档案</span>
+      </div>
+    </div>
+
+    <div id="detailPageContent" class="space-y-8"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-zinc-200 bg-white/80 py-4 text-center text-xs text-zinc-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Create Mod Compendium · 数据自动保存于浏览器本地数据库 (IndexedDB)</span>
+      <span class="font-mono text-zinc-400">SU = Stress Units · RPM = Rotations Per Minute</span>
+    </div>
+  </footer>
+
+  <!-- CUSTOM CONFIRMATION DIALOG -->
+  <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-xs">
+    <div class="bg-white border border-copper-400 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3 text-copper-600">
+        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+        <h4 id="confirmTitle" class="text-lg font-bold text-zinc-900">确认操作</h4>
+      </div>
+      <p id="confirmMessage" class="text-sm text-zinc-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-3 pt-2">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-sm font-medium transition">
+          取消
+        </button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-copper-600 hover:bg-copper-500 text-white text-sm font-semibold transition">
+          确认执行
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- STANDALONE HTML EXPORT MODAL (适配 iPad / 手机端沙盒预览无法直接下载文件的问题) -->
+  <div id="htmlExportModal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-xs">
+    <div class="bg-white border border-brass-500/50 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
+        <div class="flex items-center gap-2.5 text-amber-900">
+          <i class="fa-solid fa-file-code text-brass-600 text-lg"></i>
+          <h4 class="text-base sm:text-lg font-bold">已生成包含所有图片的独立 HTML</h4>
+        </div>
+        <button onclick="closeHtmlExportModal()" class="w-8 h-8 rounded-lg hover:bg-zinc-100 text-zinc-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+        你上传的所有原图与合成轮播图已全部打包进下方代码中。如果浏览器未自动下载文件，请点击下方<strong>「一键复制全部代码」</strong>，粘贴保存到设备的 <code class="px-1.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-amber-900">机械动力图鉴.html</code> 中即可永久离线打开！
+      </p>
+
+      <textarea id="exportedHtmlTextarea" readonly rows="8" class="w-full p-3 bg-stone-50 border border-zinc-300 rounded-xl font-mono text-xs text-zinc-700 focus:outline-none select-all"></textarea>
+
+      <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+        <button onclick="closeHtmlExportModal()" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs sm:text-sm font-medium transition">
+          关闭
+        </button>
+        <button onclick="copyExportedHtmlFromModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brass-500 hover:bg-brass-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <i class="fa-regular fa-copy"></i>
+          <span>一键复制全部代码</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    const CATEGORIES = [
+      { id: '全部', label: '全部物品', icon: 'fa-layer-group' },
+      { id: '动力源', label: '动力源', icon: 'fa-bolt' },
+      { id: '传动组件', label: '传动组件', icon: 'fa-gears' },
+      { id: '加工机械', label: '加工机械', icon: 'fa-industry' },
+      { id: '物流与存储', label: '物流与存储', icon: 'fa-boxes-stacked' },
+      { id: '流体与蒸汽', label: '流体与蒸汽', icon: 'fa-droplet' },
+      { id: '列车与动态结构', label: '列车与动态结构', icon: 'fa-train' },
+      { id: '基础材料', label: '基础材料', icon: 'fa-cubes' }
+    ];
+
+    const BADGE_THEMES = [
+      { id: 'brass', name: '黄铜质感', bg: 'bg-amber-100', border: 'border-brass-500/50', text: 'text-amber-800' },
+      { id: 'andesite', name: '安山岩灰', bg: 'bg-zinc-200/80', border: 'border-zinc-400/60', text: 'text-zinc-700' },
+      { id: 'copper', name: '红铜流体', bg: 'bg-orange-100', border: 'border-copper-400/50', text: 'text-copper-700' },
+      { id: 'ponder', name: '蓝图思索', bg: 'bg-sky-100', border: 'border-sky-400/50', text: 'text-sky-700' },
+      { id: 'emerald', name: '高能产能', bg: 'bg-emerald-100', border: 'border-emerald-400/50', text: 'text-emerald-700' }
+    ];
+
+    const DEFAULT_ITEMS = [
+      {
+        id: 'create_cogwheel',
+        name: '小齿轮',
+        englishId: 'create:cogwheel',
+        category: '传动组件',
+        stressType: 'none',
+        stressValue: 0,
+        badgeEmoji: '⚙️',
+        badgeTheme: 'brass',
+        imageUrl: '',
+        recipeImages: [],
+        description: '《机械动力》中最基础的旋转动力传递组件，可与相邻的同向或垂直小齿轮啮合传动，也能与大齿轮配合实现 2 倍加速或减速变速。',
+        createdAt: 1700000002000,
+        updatedAt: 1700000002000
+      },
+      {
+        id: 'create_andesite_alloy',
+        name: '安山合金',
+        englishId: 'create:andesite_alloy',
+        category: '基础材料',
+        stressType: 'none',
+        stressValue: 0,
+        badgeEmoji: '🧱',
+        badgeTheme: 'andesite',
+        imageUrl: '',
+        recipeImages: [],
+        description: '《机械动力》中最核心的基础工业材料，用于制造安山机壳、传动杆、齿轮以及绝大多数早期机械组件。',
+        createdAt: 1700000001000,
+        updatedAt: 1700000001000
+      }
+    ];
+
+    let items = [];
+    let activeCategory = '全部';
+    let searchQuery = '';
+    let stressFilter = 'all';
+    let sortBy = 'newest';
+
+    // 合成配方多图循环轮播控制状态
+    let recipeCarouselIndex = 0;
+    let recipeCarouselTimer = null;
+    let isRecipeCarouselPlaying = true;
+    let currentDetailItemId = null;
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadFromStorage();
+      initCategoryTabs();
+      bindEvents();
+      renderApp();
+    });
+
+    // =========================================================================
+    // CATEGORY TABS
+    // =========================================================================
+    function initCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = CATEGORIES.map(cat => `
+        <button 
+          data-category="${cat.id}"
+          onclick="selectCategory('${cat.id}')"
+          class="category-tab shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition ${
+            activeCategory === cat.id
+              ? 'bg-brass-500 text-white border-brass-600 font-bold shadow-sm'
+              : 'bg-white text-zinc-700 border-zinc-300 hover:border-brass-500 hover:text-amber-900 shadow-2xs'
+          }"
+        >
+          <i class="fa-solid ${cat.icon} text-xs"></i>
+          <span>${cat.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(categoryId) {
+      activeCategory = categoryId;
+      initCategoryTabs();
+      renderApp();
+    }
+
+    function resetFilters() {
+      activeCategory = '全部';
+      searchQuery = '';
+      stressFilter = 'all';
+      sortBy = 'newest';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('stressFilter').value = 'all';
+      document.getElementById('sortSelect').value = 'newest';
+      initCategoryTabs();
+      renderApp();
+    }
+
+    // =========================================================================
+    // MAIN RENDER PIPELINE
+    // =========================================================================
+    function renderApp() {
+      const countBadge = document.getElementById('itemCountBadge');
+      const emptyState = document.getElementById('emptyState');
+      const noResultsState = document.getElementById('noResultsState');
+      const itemsGrid = document.getElementById('itemsGrid');
+      const controlsSection = document.getElementById('controlsSection');
+
+      countBadge.textContent = `${items.length} 项`;
+
+      if (items.length === 0) {
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        noResultsState.classList.add('hidden');
+        noResultsState.classList.remove('flex');
+        itemsGrid.innerHTML = '';
+        controlsSection.classList.add('opacity-60');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      emptyState.classList.remove('flex');
+      controlsSection.classList.remove('opacity-60');
+
+      const q = searchQuery.trim().toLowerCase();
+      let filtered = items.filter(item => {
+        if (activeCategory !== '全部' && item.category !== activeCategory) return false;
+        if (stressFilter !== 'all' && item.stressType !== stressFilter) return false;
+        if (q) {
+          const hay = [
+            item.name,
+            item.englishId,
+            item.category,
+            item.description
+          ].filter(Boolean).join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'name') {
+          return (a.name || '').localeCompare(b.name || '', 'zh-CN');
+        } else if (sortBy === 'stressHigh') {
+          return (Number(b.stressValue) || 0) - (Number(a.stressValue) || 0);
+        } else {
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        }
+      });
+
+      if (filtered.length === 0) {
+        noResultsState.classList.remove('hidden');
+        noResultsState.classList.add('flex');
+        itemsGrid.innerHTML = '';
+        return;
+      }
+
+      noResultsState.classList.add('hidden');
+      noResultsState.classList.remove('flex');
+      itemsGrid.innerHTML = filtered.map(item => renderItemCard(item)).join('');
+    }
+
+    function renderItemCard(item) {
+      const theme = BADGE_THEMES.find(t => t.id === item.badgeTheme) || BADGE_THEMES[0];
+      const mainImg = item.imageUrl || (Array.isArray(item.images) && item.images[0]) || '';
+
+      const imageSlotHtml = mainImg
+        ? `
+          <div class="relative w-full h-36 bg-stone-100/90 border-b border-zinc-200 flex items-center justify-center p-4 overflow-hidden">
+            <img src="${escapeHtml(mainImg)}" alt="${escapeHtml(item.name)}" class="w-24 h-24 object-contain pixelated group-hover:scale-105 transition-transform duration-200" />
+            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 text-[11px] font-medium rounded-md bg-white/95 text-zinc-700 border border-zinc-300 shadow-2xs">
+              ${escapeHtml(item.category)}
+            </span>
+          </div>
+        `
+        : `
+          <div class="relative w-full h-36 bg-stone-100/70 border-b border-dashed border-zinc-300 flex flex-col items-center justify-center p-4">
+            <div class="w-12 h-12 rounded-xl ${theme.bg} ${theme.text} border ${theme.border} flex items-center justify-center text-2xl mb-1.5">
+              ${escapeHtml(item.badgeEmoji || '⚙️')}
+            </div>
+            <span class="text-[11px] font-mono text-zinc-400">图片待添加</span>
+            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 text-[11px] font-medium rounded-md bg-white/95 text-zinc-700 border border-zinc-300 shadow-2xs">
+              ${escapeHtml(item.category)}
+            </span>
+          </div>
+        `;
+
+      return `
+        <article onclick="openDetailPage('${item.id}')" class="brass-card group bg-white rounded-2xl overflow-hidden flex flex-col cursor-pointer relative">
+          ${imageSlotHtml}
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="mb-2.5 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-100/90 via-amber-50 to-transparent border-l-4 border-brass-500">
+              <h3 class="text-base sm:text-lg font-extrabold tracking-wide text-amber-900 group-hover:text-brass-600 transition truncate">
+                ${escapeHtml(item.name)}
+              </h3>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-600 line-clamp-3 leading-relaxed">
+              ${item.description ? escapeHtml(item.description) : '<span class="text-zinc-400 italic">暂无文字介绍</span>'}
+            </p>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // FULL PAGE ITEM DETAIL VIEW (唯一物品主图 + 多图循环播放合成方式)
+    // =========================================================================
+    function stopRecipeCarousel() {
+      if (recipeCarouselTimer) {
+        clearInterval(recipeCarouselTimer);
+        recipeCarouselTimer = null;
+      }
+    }
+
+    function startRecipeCarousel(totalCount) {
+      stopRecipeCarousel();
+      if (totalCount <= 1 || !isRecipeCarouselPlaying) return;
+      recipeCarouselTimer = setInterval(() => {
+        stepRecipeCarousel(1);
+      }, 2800);
+    }
+
+    function stepRecipeCarousel(delta) {
+      if (!currentDetailItemId) return;
+      const item = items.find(i => i.id === currentDetailItemId);
+      if (!item) return;
+      const recipeImgs = Array.isArray(item.recipeImages) ? item.recipeImages : (item.recipeImageUrl ? [item.recipeImageUrl] : []);
+      if (recipeImgs.length <= 1) return;
+      recipeCarouselIndex = (recipeCarouselIndex + delta + recipeImgs.length) % recipeImgs.length;
+      updateRecipeCarouselSlide(recipeImgs);
+    }
+
+    function jumpRecipeCarousel(targetIdx) {
+      if (!currentDetailItemId) return;
+      const item = items.find(i => i.id === currentDetailItemId);
+      if (!item) return;
+      const recipeImgs = Array.isArray(item.recipeImages) ? item.recipeImages : (item.recipeImageUrl ? [item.recipeImageUrl] : []);
+      if (targetIdx < 0 || targetIdx >= recipeImgs.length) return;
+      recipeCarouselIndex = targetIdx;
+      updateRecipeCarouselSlide(recipeImgs);
+      startRecipeCarousel(recipeImgs.length);
+    }
+
+    function toggleRecipeCarouselPlay() {
+      isRecipeCarouselPlaying = !isRecipeCarouselPlaying;
+      const btn = document.getElementById('recipePlayToggleBtn');
+      if (btn) {
+        btn.innerHTML = isRecipeCarouselPlaying
+          ? '<i class="fa-solid fa-pause"></i><span>自动轮播中</span>'
+          : '<i class="fa-solid fa-play"></i><span>已暂停轮播</span>';
+      }
+      const item = items.find(i => i.id === currentDetailItemId);
+      const recipeImgs = item && Array.isArray(item.recipeImages) ? item.recipeImages : [];
+      if (isRecipeCarouselPlaying) {
+        startRecipeCarousel(recipeImgs.length);
+      } else {
+        stopRecipeCarousel();
+      }
+    }
+
+    function updateRecipeCarouselSlide(recipeImgs) {
+      const imgEl = document.getElementById('recipeCarouselImg');
+      const counterEl = document.getElementById('recipeCarouselCounter');
+      const dotsContainer = document.getElementById('recipeCarouselDots');
+      if (imgEl && recipeImgs[recipeCarouselIndex]) {
+        imgEl.src = recipeImgs[recipeCarouselIndex];
+      }
+      if (counterEl) {
+        counterEl.textContent = `配方 ${recipeCarouselIndex + 1} / ${recipeImgs.length}`;
+      }
+      if (dotsContainer) {
+        Array.from(dotsContainer.children).forEach((dot, idx) => {
+          dot.className = idx === recipeCarouselIndex
+            ? 'w-6 h-2 rounded-full bg-brass-500 transition-all'
+            : 'w-2 h-2 rounded-full bg-zinc-300 hover:bg-brass-400 transition-all';
+        });
+      }
+    }
+
+    function openDetailPage(itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+
+      currentDetailItemId = itemId;
+      stopRecipeCarousel();
+
+      // 物品原图仅保留唯一一张
+      const singleImg = item.imageUrl || (Array.isArray(item.images) && item.images[0]) || '';
+      const recipeImgs = Array.isArray(item.recipeImages) ? item.recipeImages : (item.recipeImageUrl ? [item.recipeImageUrl] : []);
+      recipeCarouselIndex = 0;
+      isRecipeCarouselPlaying = true;
+
+      const homeView = document.getElementById('homeView');
+      const detailPageView = document.getElementById('detailPageView');
+      const container = document.getElementById('detailPageContent');
+      const theme = BADGE_THEMES.find(t => t.id === item.badgeTheme) || BADGE_THEMES[0];
+
+      // 右半边：严格单张物品原图
+      const rightImageDisplay = singleImg
+        ? `
+          <label title="点击更换物品原图（仅支持单张）" class="group relative cursor-pointer w-full aspect-square max-w-[280px] mx-auto rounded-2xl bg-stone-100 border-2 border-brass-500/40 hover:border-brass-500 p-6 flex items-center justify-center shadow-md overflow-hidden transition">
+            <img src="${escapeHtml(singleImg)}" alt="${escapeHtml(item.name)}" class="w-full h-full object-contain pixelated" />
+            <div class="absolute inset-0 bg-zinc-900/55 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-xs text-white font-medium gap-1.5">
+              <i class="fa-solid fa-camera text-lg text-brass-300"></i>
+              <span>点击更换唯一原图</span>
+            </div>
+            <input type="file" accept="image/*" class="hidden" onchange="handleSingleMainImageUpload(event, '${item.id}')" />
+          </label>
+        `
+        : `
+          <label title="点击上传物品原图（仅支持单张）" class="cursor-pointer w-full aspect-square max-w-[280px] mx-auto rounded-2xl bg-stone-100/80 border-2 border-dashed border-brass-500/50 hover:border-brass-600 hover:bg-amber-50/60 p-6 flex flex-col items-center justify-center text-center shadow-inner transition">
+            <div class="w-20 h-20 rounded-2xl ${theme.bg} ${theme.text} border ${theme.border} flex items-center justify-center text-4xl mb-3">
+              ${escapeHtml(item.badgeEmoji || '⚙️')}
+            </div>
+            <span class="text-sm font-semibold text-amber-900">点击上传原图</span>
+            <span class="text-xs text-zinc-500 mt-1">每个方块/物品仅限 1 张主图</span>
+            <input type="file" accept="image/*" class="hidden" onchange="handleSingleMainImageUpload(event, '${item.id}')" />
+          </label>
+        `;
+
+      // 下方合成方式：多张合成表循环轮播播放器
+      const recipeImageDisplay = recipeImgs.length > 0
+        ? `
+          <div class="space-y-4">
+            <div class="relative rounded-2xl bg-stone-100 border border-brass-500/35 p-4 sm:p-6 flex items-center justify-center min-h-[260px] overflow-hidden shadow-inner">
+              <img id="recipeCarouselImg" src="${escapeHtml(recipeImgs[0])}" alt="${escapeHtml(item.name)} 合成方式" class="max-w-full max-h-[380px] object-contain rounded-lg pixelated transition-all duration-300" />
+
+              <span id="recipeCarouselCounter" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 border border-zinc-300 text-xs font-mono font-semibold text-amber-900 shadow-2xs">
+                配方 1 / ${recipeImgs.length}
+              </span>
+
+              <div class="absolute top-3 right-3 flex items-center gap-2">
+                ${recipeImgs.length > 1 ? `
+                  <button type="button" id="recipePlayToggleBtn" onclick="toggleRecipeCarouselPlay()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/95 hover:bg-amber-50 text-amber-900 border border-brass-500/40 text-xs font-medium shadow-2xs transition">
+                    <i class="fa-solid fa-pause"></i><span>自动轮播中</span>
+                  </button>
+                ` : ''}
+                <button type="button" onclick="removeItemImage('${item.id}', 'recipeImages', recipeCarouselIndex)" title="删除当前这张合成图" class="w-8 h-8 rounded-lg bg-white/95 hover:bg-red-50 text-red-600 border border-red-300 shadow-2xs flex items-center justify-center text-xs transition">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+
+              ${recipeImgs.length > 1 ? `
+                <button type="button" onclick="stepRecipeCarousel(-1); startRecipeCarousel(${recipeImgs.length});" title="上一张配方" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 hover:bg-amber-50 text-amber-900 border border-brass-500/40 shadow-md flex items-center justify-center transition">
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button type="button" onclick="stepRecipeCarousel(1); startRecipeCarousel(${recipeImgs.length});" title="下一张配方" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 hover:bg-amber-50 text-amber-900 border border-brass-500/40 shadow-md flex items-center justify-center transition">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div id="recipeCarouselDots" class="flex items-center gap-1.5">
+                ${recipeImgs.map((_, idx) => `
+                  <button type="button" onclick="jumpRecipeCarousel(${idx})" class="${idx === 0 ? 'w-6 h-2 rounded-full bg-brass-500' : 'w-2 h-2 rounded-full bg-zinc-300 hover:bg-brass-400'} transition-all" title="查看第 ${idx + 1} 种合成方式"></button>
+                `).join('')}
+              </div>
+
+              <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-dashed border-brass-500/60 hover:border-brass-600 text-xs sm:text-sm font-medium transition">
+                <i class="fa-solid fa-plus"></i>
+                <span>继续添加更多合成方式图片</span>
+                <input type="file" accept="image/*" multiple class="hidden" onchange="handleMultiImageUpload(event, '${item.id}', 'recipeImages')" />
+              </label>
+            </div>
+          </div>
+        `
+        : `
+          <label title="点击批量上传合成方式图片" class="cursor-pointer w-full py-12 px-6 rounded-xl bg-stone-100/80 border-2 border-dashed border-zinc-300 hover:border-brass-500 hover:bg-amber-50/50 flex flex-col items-center justify-center text-center transition">
+            <div class="w-14 h-14 rounded-xl bg-white border border-zinc-200 shadow-2xs flex items-center justify-center text-brass-600 text-2xl mb-3">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <span class="text-sm font-semibold text-amber-900">点击批量上传合成方式图片</span>
+            <span class="text-xs text-zinc-500 mt-1">支持同时添加多种合成配方图，添加后将自动循环轮播展示</span>
+            <input type="file" accept="image/*" multiple class="hidden" onchange="handleMultiImageUpload(event, '${item.id}', 'recipeImages')" />
+          </label>
+        `;
+
+      const hasStress = (item.stressType === 'generator' || item.stressType === 'consumer') && Number(item.stressValue) > 0;
+      const isGen = item.stressType === 'generator';
+      const defaultRpm = 32;
+      const initialTotalSu = hasStress ? (Number(item.stressValue) * defaultRpm) : 0;
+
+      container.innerHTML = `
+        <section class="p-6 sm:p-8 rounded-2xl bg-white border border-brass-500/35 shadow-md">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <div class="md:col-span-7 space-y-4">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="px-3 py-1 text-xs font-semibold rounded-lg bg-amber-100 text-amber-900 border border-brass-500/40">
+                  ${escapeHtml(item.category)}
+                </span>
+                ${item.englishId ? `<span class="text-xs font-mono text-zinc-500">${escapeHtml(item.englishId)}</span>` : ''}
+              </div>
+
+              <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-amber-950">
+                ${escapeHtml(item.name)}
+              </h2>
+
+              <p class="text-base sm:text-lg text-zinc-700 leading-relaxed whitespace-pre-line pt-2">
+                ${item.description ? escapeHtml(item.description) : '<span class="text-zinc-400 italic">暂无物品简介。</span>'}
+              </p>
+            </div>
+
+            <div class="md:col-span-5 flex items-center justify-center">
+              ${rightImageDisplay}
+            </div>
+          </div>
+        </section>
+
+        <section class="p-6 sm:p-8 rounded-2xl bg-white border border-zinc-200 shadow-md space-y-4">
+          <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
+            <h3 class="text-lg font-bold tracking-wider text-amber-900 flex items-center gap-2.5">
+              <i class="fa-solid fa-hammer text-brass-600"></i>
+              <span>合成方式</span>
+            </h3>
+            <span class="text-xs font-mono text-zinc-500">共 ${recipeImgs.length} 种配方 · 循环轮播</span>
+          </div>
+          ${recipeImageDisplay}
+        </section>
+
+        ${hasStress ? `
+          <section class="p-6 rounded-2xl ponder-blueprint border border-sky-300 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold uppercase tracking-wider text-sky-800">
+                <i class="fa-solid fa-gauge-high mr-1.5"></i> 动力学应力参数 (Stress Impact)
+              </span>
+              <span class="font-mono text-sm font-bold ${isGen ? 'text-emerald-700' : 'text-copper-600'}">
+                ${isGen ? '产能系数' : '耗能系数'}: ${item.stressValue}x RPM
+              </span>
+            </div>
+
+            <div class="pt-3 border-t border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-2 flex-wrap">
+                <label for="ponderRpmInput" class="text-xs text-zinc-700 font-medium">模拟转速 (RPM):</label>
+                <input 
+                  type="number" 
+                  id="ponderRpmInput" 
+                  value="${defaultRpm}" 
+                  min="1" 
+                  max="256"
+                  oninput="recalculatePonderSu(${item.stressValue}, '${item.stressType}')"
+                  class="w-24 px-2.5 py-1.5 bg-white border border-sky-300 rounded-lg text-sm font-mono text-zinc-900 focus:outline-none"
+                />
+                <div class="flex gap-1">
+                  ${[16, 32, 64, 128, 256].map(rpm => `
+                    <button type="button" onclick="setPonderRpm(${rpm}, ${item.stressValue}, '${item.stressType}')" class="px-2 py-1 text-xs font-mono rounded bg-white hover:bg-sky-100 text-sky-900 border border-sky-200 transition">
+                      ${rpm}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-xs text-zinc-500 block">${isGen ? '总计提供应力容量' : '总计消耗应力'}</span>
+                <span id="ponderCalculatedSu" class="text-xl font-mono font-bold ${isGen ? 'text-emerald-700' : 'text-copper-600'}">
+                  ${isGen ? '+' : '-'}${initialTotalSu.toLocaleString()} SU
+                </span>
+              </div>
+            </div>
+          </section>
+        ` : ''}
+      `;
+
+      homeView.classList.add('hidden');
+      detailPageView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      startRecipeCarousel(recipeImgs.length);
+    }
+
+    function setPonderRpm(rpm, factor, type) {
+      const input = document.getElementById('ponderRpmInput');
+      if (input) {
+        input.value = rpm;
+        recalculatePonderSu(factor, type);
+      }
+    }
+
+    function recalculatePonderSu(factor, type) {
+      const rpm = Number(document.getElementById('ponderRpmInput').value) || 0;
+      const total = Math.round(rpm * Number(factor));
+      const output = document.getElementById('ponderCalculatedSu');
+      if (output) {
+        const prefix = type === 'generator' ? '+' : '-';
+        output.textContent = `${prefix}${total.toLocaleString()} SU`;
+      }
+    }
+
+    function closeDetailPage() {
+      stopRecipeCarousel();
+      currentDetailItemId = null;
+      const homeView = document.getElementById('homeView');
+      const detailPageView = document.getElementById('detailPageView');
+      detailPageView.classList.add('hidden');
+      homeView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleSingleMainImageUpload(event, itemId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 512, 0.9, async (compressedDataUrl) => {
+        const idx = items.findIndex(i => i.id === itemId);
+        if (idx === -1) return;
+        items[idx].imageUrl = compressedDataUrl;
+        items[idx].images = [compressedDataUrl];
+        items[idx].updatedAt = Date.now();
+        await saveAllToDB();
+        renderApp();
+        openDetailPage(itemId);
+        showToast('物品唯一主图已保存！记得点顶部「保存独立 HTML」备份', 'success');
+      });
+    }
+
+    function handleMultiImageUpload(event, itemId, arrayField) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      const idx = items.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+
+      Promise.all(files.map(file => new Promise((resolve) => {
+        compressImageFile(file, 960, 0.85, (dataUrl) => resolve(dataUrl));
+      }))).then(async (results) => {
+        const validDataUrls = results.filter(Boolean);
+        if (validDataUrls.length === 0) return;
+
+        if (!Array.isArray(items[idx][arrayField])) {
+          items[idx][arrayField] = [];
+        }
+        items[idx][arrayField].push(...validDataUrls);
+        items[idx].updatedAt = Date.now();
+
+        await saveAllToDB();
+        renderApp();
+        openDetailPage(itemId);
+        showToast(`已添加 ${validDataUrls.length} 张配方图！记得点顶部「保存独立 HTML」备份`, 'success');
+      });
+    }
+
+    // 智能图片压缩：保留清晰度的同时大幅缩小体积，防止导出 HTML 时超出内存限制
+    function compressImageFile(file, maxDim, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, 0, 0, w, h);
+          const outputType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+          callback(canvas.toDataURL(outputType, quality));
+        };
+        img.onerror = () => callback(e.target.result);
+        img.src = e.target.result;
+      };
+      reader.onerror = () => callback(null);
+      reader.readAsDataURL(file);
+    }
+
+    async function removeItemImage(itemId, arrayField, imgIndex) {
+      const idx = items.findIndex(i => i.id === itemId);
+      if (idx === -1 || !Array.isArray(items[idx][arrayField])) return;
+      items[idx][arrayField].splice(imgIndex, 1);
+      items[idx].updatedAt = Date.now();
+      await saveAllToDB();
+      renderApp();
+      openDetailPage(itemId);
+      showToast('已移除该配方图', 'info');
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    function bindEvents() {
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+        renderApp();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchQuery = '';
+        clearSearchBtn.classList.add('hidden');
+        renderApp();
+      });
+
+      document.getElementById('stressFilter').addEventListener('change', (e) => {
+        stressFilter = e.target.value;
+        renderApp();
+      });
+
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        sortBy = e.target.value;
+        renderApp();
+      });
+
+      function buildStandaloneHtmlString() {
+        const serializedItems = JSON.stringify(items, null, 2);
+        let fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        fullHtml = fullHtml.replace(
+          /const DEFAULT_ITEMS = \[[\s\S]*?\n    \];/,
+          `const DEFAULT_ITEMS = ${serializedItems};`
+        );
+        return fullHtml;
+      }
+
+      document.getElementById('exportHtmlBtn').addEventListener('click', () => {
+        const fullHtml = buildStandaloneHtmlString();
+        // 1. 尝试直接触发文件下载
+        try {
+          const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const dateStr = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `MC机械动力物品图鉴-${dateStr}.html`;
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          console.warn('Direct download blocked in sandbox:', err);
+        }
+        // 2. 同时弹出独立源码导出框，确保 iPad/手机端沙盒预览也能 100% 复制带图源码
+        const modal = document.getElementById('htmlExportModal');
+        const textarea = document.getElementById('exportedHtmlTextarea');
+        textarea.value = fullHtml;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        if (items.length === 0) {
+          showToast('当前图鉴为空，无需导出', 'info');
+          return;
+        }
+        const dataStr = JSON.stringify(items, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `create-mod-compendium-${dateStr}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`已导出 ${items.length} 条图鉴数据`, 'success');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (!Array.isArray(imported)) {
+              throw new Error('JSON 格式不正确，根节点必须是数组');
+            }
+            const validItems = imported.filter(obj => obj && typeof obj.name === 'string');
+            if (validItems.length === 0) {
+              showToast('文件中未发现有效的物品条目', 'error');
+              return;
+            }
+            let updatedCount = 0;
+            validItems.forEach(entry => {
+              const existingIndex = items.findIndex(i => i.id === entry.id || i.name === entry.name);
+              if (existingIndex !== -1) {
+                items[existingIndex] = { ...items[existingIndex], ...entry };
+              } else {
+                if (!entry.id) {
+                  entry.id = 'create_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+                }
+                items.unshift(entry);
+              }
+              updatedCount++;
+            });
+            await saveAllToDB();
+            renderApp();
+            showToast(`已成功同步恢复 ${updatedCount} 个物品及图片！`, 'success');
+          } catch (err) {
+            console.error(err);
+            showToast('导入失败：' + err.message, 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        if (items.length === 0) return;
+        openConfirmDialog(
+          '清空全部图鉴数据',
+          `确定要清空当前的 ${items.length} 个机械动力物品及图片吗？此操作无法撤销。`,
+          async () => {
+            items = [];
+            await saveAllToDB();
+            renderApp();
+            showToast('图鉴已全部清空', 'info');
+          }
+        );
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const detailPageView = document.getElementById('detailPageView');
+          if (!detailPageView.classList.contains('hidden')) {
+            closeDetailPage();
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // INDEXEDDB 大容量永久本地存储
+    // =========================================================================
+    const DB_NAME = 'CreateModCompendiumDB';
+    const DB_STORE = 'itemsStore';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE, { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function loadFromDB() {
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const store = tx.objectStore(DB_STORE);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      } catch (e) {
+        console.error('IndexedDB load error:', e);
+        return [];
+      }
+    }
+
+    async function saveAllToDB() {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        const store = tx.objectStore(DB_STORE);
+        store.clear();
+        items.forEach(item => store.put(item));
+      } catch (e) {
+        console.error('IndexedDB save error:', e);
+      }
+    }
+
+    async function loadFromStorage() {
+      const dbItems = await loadFromDB();
+      if (dbItems && dbItems.length > 0) {
+        const normalized = dbItems.map(item => ({
+          ...item,
+          imageUrl: item.imageUrl || (Array.isArray(item.images) && item.images[0]) || '',
+          recipeImages: Array.isArray(item.recipeImages) ? item.recipeImages : (item.recipeImageUrl ? [item.recipeImageUrl] : [])
+        }));
+        const existingMap = new Map(normalized.map(i => [i.id, i]));
+        DEFAULT_ITEMS.forEach(def => {
+          if (!existingMap.has(def.id)) {
+            existingMap.set(def.id, { ...def });
+          }
+        });
+        items = Array.from(existingMap.values());
+        await saveAllToDB();
+        return;
+      }
+
+      items = DEFAULT_ITEMS.map(def => ({ ...def }));
+      await saveAllToDB();
+    }
+
+    // =========================================================================
+    // CUSTOM CONFIRM DIALOG & TOAST & UTILS
+    // =========================================================================
+    let confirmCallback = null;
+
+    function openConfirmDialog(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmDialog() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmDialog);
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
+      closeConfirmDialog();
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-50 border-emerald-400 text-emerald-900',
+        error: 'bg-red-50 border-red-400 text-red-900',
+        info: 'bg-amber-50 border-brass-500 text-amber-950'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-600',
+        error: 'fa-circle-exclamation text-red-600',
+        info: 'fa-gear text-brass-600'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function closeHtmlExportModal() {
+      const modal = document.getElementById('htmlExportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyExportedHtmlFromModal() {
+      const textarea = document.getElementById('exportedHtmlTextarea');
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      try {
+        document.execCommand('copy');
+        showToast('已完整复制带所有图片的 HTML 代码！', 'success');
+      } catch (e) {
+        showToast('请长按文本框选择「全选 -> 拷贝」', 'info');
+      }
+    }
+  </script>
+</body>
+</html>
