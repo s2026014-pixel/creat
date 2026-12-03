@@ -1329,9 +1329,10 @@
       });
     });
 
-    loadItems();
-    renderCategoryBar();
-    renderCatalog();
+    loadItems().then(() => {
+      renderCategoryBar();
+      renderCatalog();
+    });
   </script>
 </body>
 </html>
