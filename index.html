@@ -3,1225 +3,1293 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Create 机械动力物品图鉴</title>
-  <!-- Tailwind CSS -->
+  <title>Create 机械动力图鉴</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            brass: {
-              300: '#f0ce8d',
-              400: '#e2b565',
-              500: '#d4a359',
-              600: '#b3823c',
-              700: '#8a6229',
-            },
-            copper: {
-              400: '#e88b68',
-              500: '#c86d4d',
-              600: '#a35236',
-            },
-            andesite: {
-              700: '#35373c',
-              800: '#26282c',
-              900: '#1c1d20',
-              950: '#141517',
-            },
-            ponder: {
-              bg: '#152538',
-              grid: '#1e3652',
-              accent: '#57a8ff',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* 白天工程图纸风背景 */
+    :root {
+      --bg-paper: #FBF8F1;
+      --grid-line: rgba(180, 152, 102, 0.13);
+      --grid-line-strong: rgba(180, 152, 102, 0.22);
+      --brass-primary: #C8963E;
+      --brass-dark: #8C6220;
+      --brass-deep: #4A2E0B;
+      --brass-soft: #F7EEDB;
+      --border-warm: #E7DCC6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      background-color: #f6f4ef;
-      background-image: 
-        linear-gradient(to right, rgba(180, 130, 60, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(180, 130, 60, 0.08) 1px, transparent 1px),
-        linear-gradient(to right, rgba(180, 130, 60, 0.14) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(180, 130, 60, 0.14) 1px, transparent 1px);
-      background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
-      color: #27272a;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, var(--grid-line-strong) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line-strong) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+      color: #2D2418;
+      min-height: 100vh;
+      margin: 0;
     }
 
-    /* Ponder Blueprint Background - Light Mode */
-    .ponder-blueprint {
-      background-color: #eef5fc;
-      background-image: 
-        linear-gradient(to right, rgba(37, 99, 235, 0.09) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(37, 99, 235, 0.09) 1px, transparent 1px);
-      background-size: 20px 20px;
+    .pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #edeae2;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #b3823c;
-    }
-
-    /* Gear Rotation Animation */
-    @keyframes spinSlow {
+    @keyframes gearSpin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
-    @keyframes spinReverseSlow {
-      from { transform: rotate(360deg); }
-      to { transform: rotate(0deg); }
-    }
-    .animate-gear {
-      animation: spinSlow 24s linear infinite;
-    }
-    .animate-gear-reverse {
-      animation: spinReverseSlow 18s linear infinite;
+
+    .gear-spin {
+      animation: gearSpin 12s linear infinite;
+      transform-origin: center;
     }
 
-    /* Brass Border Glow - Light Mode */
-    .brass-card {
-      border: 1px solid rgba(180, 130, 60, 0.32);
-      box-shadow: 0 4px 16px -2px rgba(28, 25, 23, 0.07), inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    .brand-header:hover .gear-spin {
+      animation-duration: 3.5s;
     }
-    .brass-card:hover {
-      border-color: rgba(180, 130, 60, 0.85);
-      box-shadow: 0 12px 24px -4px rgba(28, 25, 23, 0.12), 0 0 12px rgba(212, 163, 89, 0.22);
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .card-elevated {
+      background: #FFFFFF;
+      border: 1px solid #EAE0CE;
+      box-shadow: 0 2px 10px rgba(74, 46, 11, 0.05);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card-elevated:hover {
       transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(140, 98, 32, 0.12);
+      border-color: #D7BA84;
     }
 
-    /* Pixelated image rendering for MC icons */
-    .pixelated {
-      image-rendering: pixelated;
+    .title-banner {
+      background: linear-gradient(90deg, #FBF2DF 0%, #FDF8EE 75%, rgba(253, 248, 238, 0.3) 100%);
+      border-left: 3.5px solid #C8963E;
+    }
+
+    .brass-btn {
+      background: linear-gradient(180deg, #D5A349 0%, #BD8930 100%);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(140, 98, 32, 0.25);
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+    .brass-btn:hover {
+      filter: brightness(1.05);
+    }
+    .brass-btn:active {
+      transform: scale(0.98);
+    }
+
+    .outline-warm-btn {
+      background: #FFFFFF;
+      border: 1px solid #DFD3BC;
+      color: #4A3720;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .outline-warm-btn:hover {
+      background: #FAF5EA;
+      border-color: #C8963E;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-brass-400 selection:text-zinc-900">
+<body class="flex flex-col min-h-screen">
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-brass-500/30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center justify-between py-3.5 gap-3">
-        <!-- Brand / Logo -->
-        <div class="flex items-center gap-3">
-          <div class="relative w-11 h-11 rounded-xl bg-gradient-to-br from-brass-400 to-brass-600 p-0.5 shadow-sm flex items-center justify-center overflow-hidden">
-            <div class="w-full h-full bg-amber-50 rounded-[10px] flex items-center justify-center relative">
-              <svg class="w-7 h-7 text-brass-600 animate-gear" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
-              </svg>
-            </div>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-amber-900">Create 机械动力图鉴</h1>
-              <span id="itemCountBadge" class="px-2 py-0.5 text-xs font-mono font-semibold rounded-md bg-amber-100 text-amber-800 border border-brass-500/40">
-                2 项
-              </span>
-            </div>
-            <p class="text-xs text-zinc-500 hidden sm:block">Create Mod 自定义方块、动力学组件与工艺档案库</p>
-          </div>
+  <header class="sticky top-0 z-30 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#E8DEC8]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div id="brandHomeBtn" class="brand-header flex items-center gap-3 cursor-pointer select-none">
+        <div class="w-11 h-11 rounded-2xl bg-[#F8EED8] border border-[#E6CFA0] flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6 text-[#B78228] gear-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.2"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
         </div>
-
-        <!-- Action Toolbar -->
-        <div class="flex items-center gap-2 flex-wrap">
-          <button id="exportHtmlBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-brass-500 hover:bg-brass-600 text-white shadow-sm transition" title="将当前所有图片和数据打包为独立 HTML 文件永久保存">
-            <i class="fa-solid fa-floppy-disk"></i>
-            <span>保存独立 HTML</span>
-          </button>
-
-          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-300 shadow-2xs transition">
-            <i class="fa-solid fa-file-import text-brass-600"></i>
-            <span class="hidden md:inline">导入 JSON</span>
-            <input type="file" id="importJsonInput" accept=".json" class="hidden" />
-          </label>
-
-          <button id="exportJsonBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-300 shadow-2xs transition">
-            <i class="fa-solid fa-file-export text-brass-600"></i>
-            <span class="hidden md:inline">导出 JSON</span>
-          </button>
-
-          <button id="clearAllBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white hover:bg-red-50 text-zinc-600 hover:text-red-600 border border-zinc-300 hover:border-red-300 transition" title="清空图鉴">
-            <i class="fa-solid fa-trash-can text-copper-500"></i>
-            <span class="hidden lg:inline">清空</span>
-          </button>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#4A2E0B]">Create 机械动力图鉴</h1>
+            <span id="itemCountBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#F5E7C6] text-[#8C6220] border border-[#E4CCA0]">0 项</span>
+          </div>
+          <p class="text-xs text-[#8A7960] mt-0.5">Create Mod 自定义方块、动力学组件与工艺档案库</p>
         </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="openAddModalBtn" type="button" class="outline-warm-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <span>＋</span><span>录入条目</span>
+        </button>
+        <button id="exportHtmlBtn" type="button" class="brass-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+          <span>保存独立 HTML</span>
+        </button>
+        <button id="importJsonBtn" type="button" class="outline-warm-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-[#8C6220]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>导入 JSON</span>
+        </button>
+        <button id="exportJsonBtn" type="button" class="outline-warm-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-[#8C6220]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <span>导出 JSON</span>
+        </button>
+        <button id="resetDefaultBtn" type="button" class="outline-warm-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#A13D2D] hover:bg-[#FDF2F0] flex items-center gap-1">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+          <span>恢复默认</span>
+        </button>
+        <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" />
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- Search & Filter Controls Bar -->
-    <section id="controlsSection" class="mb-6 space-y-4">
-      <div class="flex flex-col md:flex-row gap-3">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <div id="catalogView">
+      <div class="flex flex-col lg:flex-row gap-3 mb-3.5">
         <div class="relative flex-1">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
-          <input 
-            type="text" 
-            id="searchInput" 
-            placeholder="搜索物品名称、英文 ID、合成材料或用途说明..." 
-            class="w-full pl-10 pr-9 py-2.5 bg-white border border-zinc-300 focus:border-brass-500 rounded-xl text-sm text-zinc-800 placeholder-zinc-400 shadow-2xs focus:outline-none focus:ring-2 focus:ring-brass-500/20 transition"
+          <svg class="w-4 h-4 text-[#9D8B70] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="搜索物品名称或英文注册名 ID（例如：传动杆、pulse_timer）..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-[#DFD3BC] text-sm text-[#2D2418] placeholder-[#A4947C] focus:outline-none focus:border-[#C8963E] focus:ring-2 focus:ring-[#C8963E]/20"
           />
-          <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 text-xs">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#9D8B70] hover:text-[#4A2E0B] px-1.5 py-0.5 rounded">✕</button>
         </div>
 
-        <div class="flex items-center gap-2">
-          <select id="stressFilter" class="px-3.5 py-2.5 bg-white border border-zinc-300 focus:border-brass-500 rounded-xl text-sm text-zinc-700 shadow-2xs focus:outline-none cursor-pointer">
+        <div class="flex flex-wrap sm:flex-nowrap gap-2.5">
+          <select id="stressFilter" class="flex-1 sm:w-44 px-3.5 py-2.5 rounded-xl bg-white border border-[#DFD3BC] text-sm font-medium text-[#4A3720] focus:outline-none focus:border-[#C8963E]">
             <option value="all">⚡ 全部应力属性</option>
-            <option value="generator">🟢 产能设备 (Generates SU)</option>
-            <option value="consumer">🟠 耗能设备 (Consumes SU)</option>
-            <option value="none">⚪ 无应力 / 辅助组件</option>
+            <option value="generator">🟢 产生应力 (SU+)</option>
+            <option value="consumer">🟠 消耗应力 (SU-)</option>
+            <option value="none">⚪ 无应力 / 辅助</option>
           </select>
 
-          <select id="sortSelect" class="px-3.5 py-2.5 bg-white border border-zinc-300 focus:border-brass-500 rounded-xl text-sm text-zinc-700 shadow-2xs focus:outline-none cursor-pointer">
-            <option value="newest">🕒 最新录入</option>
-            <option value="name">🔤 名称排序</option>
-            <option value="stressHigh">📈 应力数值从高到低</option>
+          <select id="sortSelect" class="flex-1 sm:w-44 px-3.5 py-2.5 rounded-xl bg-white border border-[#DFD3BC] text-sm font-medium text-[#4A3720] focus:outline-none focus:border-[#C8963E]">
+            <option value="jei">📚 JEI 排序</option>
+            <option value="az">🔤 A-Z 排序</option>
+            <option value="newest">🕒 最晚录入</option>
+            <option value="oldest">🕰️ 最先录入</option>
           </select>
         </div>
       </div>
 
-      <!-- Category Tabs -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-1" id="categoryTabs"></div>
-    </section>
+      <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5"></div>
+      <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
 
-    <!-- EMPTY STATE -->
-    <section id="emptyState" class="hidden my-12 flex-col items-center justify-center text-center px-6 py-16 rounded-2xl bg-white/80 border-2 border-dashed border-brass-500/40 relative overflow-hidden shadow-sm">
-      <div class="pointer-events-none absolute -top-12 -right-12 text-brass-500/10">
-        <i class="fa-solid fa-gear text-[180px] animate-gear"></i>
-      </div>
-      <div class="pointer-events-none absolute -bottom-16 -left-12 text-copper-500/10">
-        <i class="fa-solid fa-gear text-[200px] animate-gear-reverse"></i>
-      </div>
-
-      <div class="w-20 h-20 rounded-2xl bg-amber-50 border border-brass-500/40 flex items-center justify-center mb-5 shadow-inner relative">
-        <i class="fa-solid fa-compass-drafting text-3xl text-brass-600"></i>
-        <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-copper-500 text-white text-xs flex items-center justify-center shadow">
-          0
-        </span>
-      </div>
-
-      <h2 class="text-xl sm:text-2xl font-bold text-zinc-800 mb-2">图鉴目前为空</h2>
-      <p class="text-sm sm:text-base text-zinc-500 max-w-md leading-relaxed">
-        请在左侧对话框告诉我你想添加的《机械动力》物品，我会直接为你录入到图鉴中。
-      </p>
-    </section>
-
-    <!-- NO SEARCH RESULTS STATE -->
-    <section id="noResultsState" class="hidden my-10 flex-col items-center justify-center text-center px-6 py-14 rounded-2xl bg-white/80 border border-zinc-200 shadow-sm">
-      <i class="fa-solid fa-filter-circle-xmark text-3xl text-zinc-400 mb-3"></i>
-      <h3 class="text-lg font-semibold text-zinc-800 mb-1">未找到匹配的机械动力物品</h3>
-      <p class="text-sm text-zinc-500 mb-4">请尝试更换搜索关键词或重置分类筛选条件。</p>
-      <button onclick="resetFilters()" class="px-4 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-medium transition">
-        重置所有筛选
-      </button>
-    </section>
-
-    <!-- ITEMS GRID -->
-    <section id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></section>
-  </main>
-
-  <!-- FULL PAGE VIEW: ITEM DETAIL PAGE -->
-  <main id="detailPageView" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="mb-6 flex items-center justify-between gap-4 pb-4 border-b border-brass-500/30">
-      <button onclick="closeDetailPage()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-900 border border-brass-500/40 text-sm font-semibold shadow-sm transition">
-        <i class="fa-solid fa-arrow-left"></i>
-        <span>返回图鉴列表</span>
-      </button>
-      <div class="flex items-center gap-2 text-sky-700 text-xs font-mono uppercase tracking-widest">
-        <i class="fa-solid fa-book-open"></i>
-        <span>CREATE // 物品详细档案</span>
+      <div id="emptyState" class="hidden bg-white/90 border border-[#E6DBC7] rounded-2xl p-10 text-center my-6">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-[#F8EED8] border border-[#E6CFA0] flex items-center justify-center text-2xl">⚙️</div>
+        <h3 class="text-base font-bold text-[#4A2E0B]">未找到匹配的图鉴条目</h3>
+        <p class="text-xs text-[#8A7960] mt-1">尝试更换搜索关键词或切换分类筛选条件</p>
+        <button id="clearFiltersBtn" type="button" class="mt-4 brass-btn px-4 py-2 rounded-xl text-xs font-semibold">重置筛选条件</button>
       </div>
     </div>
 
-    <div id="detailPageContent" class="space-y-8"></div>
+    <div id="detailView" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button id="backToCatalogBtn" type="button" class="outline-warm-btn px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2">
+          <span>←</span><span>返回图鉴列表</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="detailEditBtn" type="button" class="outline-warm-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+            <span>✏️</span><span>编辑条目</span>
+          </button>
+          <button id="detailDeleteBtn" type="button" class="outline-warm-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#A13D2D] hover:bg-[#FDF2F0] flex items-center gap-1.5">
+            <span>🗑️</span><span>删除</span>
+          </button>
+        </div>
+      </div>
+
+      <section class="bg-white rounded-2xl border border-[#E7DCC6] shadow-sm p-5 sm:p-7">
+        <div class="flex flex-col md:flex-row items-start justify-between gap-6">
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span id="detailCategoryBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#F7EEDB] text-[#8C6220] border border-[#E5CFA2]">分类</span>
+              <span id="detailRegistryBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-[#F5F2EB] text-[#6E5D44] border border-[#E4DDD0]">create:item</span>
+              <span id="detailStressBadge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#F3F6F1] text-[#3E6B2C] border border-[#D4E2CE]">应力说明</span>
+            </div>
+
+            <h2 id="detailTitle" class="text-2xl sm:text-3xl font-extrabold text-[#4A2E0B] tracking-tight mb-4">物品名称</h2>
+            <p id="detailDescription" class="text-sm sm:text-base text-[#3D3122] leading-relaxed whitespace-pre-line mb-5">物品详细用途描述</p>
+
+            <div id="detailMaterialsWrap" class="pt-4 border-t border-[#F0E8D8]">
+              <div class="text-xs font-bold text-[#8A7960] mb-2">主要构成 / 关联材料</div>
+              <div id="detailMaterialsList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div class="w-full md:w-56 shrink-0 flex flex-col items-center">
+            <div id="detailImageBox" title="点击上传或更换物品贴图" class="w-48 h-48 sm:w-52 sm:h-52 rounded-2xl bg-[#FBF9F4] border-2 border-[#E5D8BF] shadow-inner flex flex-col items-center justify-center overflow-hidden cursor-pointer relative group">
+              <img id="detailImageEl" src="" alt="物品贴图" class="hidden w-36 h-36 object-contain pixel-art" />
+              <div id="detailImagePlaceholder" class="flex flex-col items-center justify-center text-center p-4">
+                <div class="w-12 h-12 rounded-xl bg-[#F8EED8] border border-[#E6CFA0] flex items-center justify-center mb-2 text-[#B78228] text-xl">⚙️</div>
+                <span class="text-xs font-semibold text-[#8A7960]">点击上传物品贴图</span>
+              </div>
+              <div class="absolute inset-x-0 bottom-0 bg-[#4A2E0B]/80 text-white text-[11px] font-medium py-1.5 text-center opacity-0 group-hover:opacity-100 transition-opacity">
+                点击更换方块贴图
+              </div>
+            </div>
+            <input id="detailIconInput" type="file" accept="image/*" class="hidden" />
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-2xl border border-[#E7DCC6] shadow-sm p-5 sm:p-7">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🔨</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-[#4A2E0B]">合成方式</h3>
+          </div>
+          <span id="recipeCounterText" class="text-xs font-medium text-[#8A7960]">共 0 种配方 · 循环轮播</span>
+        </div>
+
+        <div id="creativeOnlyNotice" class="hidden rounded-2xl bg-[#FBF6EA] border border-[#E6D4B0] p-8 text-center">
+          <p class="text-base sm:text-lg font-bold text-[#7A5318]">（有些东西是生存模式获得不了的）</p>
+          <p class="text-xs text-[#9A8565] mt-1.5">此物品仅可通过创造模式物品栏或指令获取，无生存合成配方。</p>
+        </div>
+
+        <div id="regularRecipeArea">
+          <div id="recipeCarouselBox" class="hidden mb-4 rounded-2xl bg-[#FAF7F0] border border-[#E5D9C3] p-4">
+            <div class="relative flex items-center justify-center min-h-[220px] sm:min-h-[280px] bg-white rounded-xl border border-[#EDE4D3] p-3 overflow-hidden">
+              <img id="recipeActiveImg" src="" alt="合成配方图" class="max-h-72 w-auto object-contain rounded-lg" />
+              <button id="prevRecipeBtn" type="button" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 border border-[#DFD3BC] shadow text-[#4A2E0B] font-bold hover:bg-[#FAF5EA]">‹</button>
+              <button id="nextRecipeBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 border border-[#DFD3BC] shadow text-[#4A2E0B] font-bold hover:bg-[#FAF5EA]">›</button>
+              <button id="deleteRecipeImgBtn" type="button" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[#A13D2D]/90 text-white text-xs font-semibold hover:bg-[#A13D2D]">删除此图</button>
+            </div>
+            <div id="recipeDots" class="flex items-center justify-center gap-1.5 mt-3"></div>
+          </div>
+
+          <div id="recipeUploadDropzone" class="rounded-2xl border-2 border-dashed border-[#D9CCB4] bg-[#FCFBF7] hover:bg-[#F9F3E6] hover:border-[#C8963E] transition-colors p-8 sm:p-10 text-center cursor-pointer">
+            <div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-[#C8963E] text-white flex items-center justify-center shadow-sm">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </div>
+            <div class="text-sm font-bold text-[#7A5218]">点击批量上传合成方式图片</div>
+            <div class="text-xs text-[#95846B] mt-1">支持同时添加多种合成配方图，添加后将自动循环轮播展示</div>
+          </div>
+          <input id="recipeFilesInput" type="file" accept="image/*" multiple class="hidden" />
+        </div>
+      </section>
+    </div>
   </main>
 
-  <!-- Footer -->
-  <footer class="mt-auto border-t border-zinc-200 bg-white/80 py-4 text-center text-xs text-zinc-500">
-    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <span>Create Mod Compendium · 数据自动保存于浏览器本地数据库 (IndexedDB)</span>
-      <span class="font-mono text-zinc-400">SU = Stress Units · RPM = Rotations Per Minute</span>
+  <footer class="mt-auto border-t border-[#E8DEC8] bg-[#FFFDF9]/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-[#94836A]">
+      <span>Create Mod Compendium · 数据自动保存于浏览器本地存储 (LocalStorage)</span>
+      <span>SU = Stress Units · RPM = Rotations Per Minute</span>
     </div>
   </footer>
 
-  <!-- CUSTOM CONFIRMATION DIALOG -->
-  <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-zinc-900/50 backdrop-blur-xs">
-    <div class="bg-white border border-copper-400 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center gap-3 text-copper-600">
-        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
-        <h4 id="confirmTitle" class="text-lg font-bold text-zinc-900">确认操作</h4>
+  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-[#E5D8BF] shadow-2xl w-full max-w-xl overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-[#FBF6EB] border-b border-[#E8DEC8] flex items-center justify-between">
+        <h3 id="modalTitle" class="text-base sm:text-lg font-extrabold text-[#4A2E0B]">录入新图鉴条目</h3>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-lg text-[#8A7960] hover:bg-[#EFE4CE] flex items-center justify-center font-bold">✕</button>
       </div>
-      <p id="confirmMessage" class="text-sm text-zinc-600 leading-relaxed"></p>
-      <div class="flex justify-end gap-3 pt-2">
-        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-sm font-medium transition">
-          取消
-        </button>
-        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-copper-600 hover:bg-copper-500 text-white text-sm font-semibold transition">
-          确认执行
-        </button>
-      </div>
-    </div>
-  </div>
 
-  <!-- Toast Container -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+      <form id="itemForm" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="editItemId" />
 
-  <!-- STANDALONE HTML EXPORT MODAL (适配 iPad / 手机端沙盒预览无法直接下载文件的问题) -->
-  <div id="htmlExportModal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-xs">
-    <div class="bg-white border border-brass-500/50 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
-        <div class="flex items-center gap-2.5 text-amber-900">
-          <i class="fa-solid fa-file-code text-brass-600 text-lg"></i>
-          <h4 class="text-base sm:text-lg font-bold">已生成包含所有图片的独立 HTML</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-[#5C4524] mb-1">物品中文名称 *</label>
+            <input id="fieldName" type="text" required placeholder="例如：脉冲计时器" class="w-full px-3 py-2 rounded-xl border border-[#DFD3BC] text-sm focus:outline-none focus:border-[#C8963E]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#5C4524] mb-1">英文注册名 ID *</label>
+            <input id="fieldRegistryId" type="text" required placeholder="例如：create:pulse_timer" class="w-full px-3 py-2 rounded-xl border border-[#DFD3BC] text-sm font-mono focus:outline-none focus:border-[#C8963E]" />
+          </div>
         </div>
-        <button onclick="closeHtmlExportModal()" class="w-8 h-8 rounded-lg hover:bg-zinc-100 text-zinc-500 flex items-center justify-center">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
 
-      <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-        你上传的所有原图与合成轮播图已全部打包进下方代码中。如果浏览器未自动下载文件，请点击下方<strong>「一键复制全部代码」</strong>，粘贴保存到设备的 <code class="px-1.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-amber-900">机械动力图鉴.html</code> 中即可永久离线打开！
-      </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-[#5C4524] mb-1">所属分类 *</label>
+            <select id="fieldCategory" class="w-full px-3 py-2 rounded-xl border border-[#DFD3BC] text-sm bg-white focus:outline-none focus:border-[#C8963E]">
+              <option value="动力源">⚡ 动力源</option>
+              <option value="传动组件">⚙️ 传动组件</option>
+              <option value="加工机械">🏭 加工机械</option>
+              <option value="物流与存储">📦 物流与存储</option>
+              <option value="流体与蒸汽">💧 流体与蒸汽</option>
+              <option value="列车与动态结构">🚆 列车与动态结构</option>
+              <option value="装备与工具">🧰 装备与工具</option>
+              <option value="红石与逻辑">🔴 红石与逻辑</option>
+              <option value="基础材料">🧱 基础材料</option>
+              <option value="创造模式">✨ 创造模式</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#5C4524] mb-1">应力属性</label>
+            <select id="fieldStressType" class="w-full px-3 py-2 rounded-xl border border-[#DFD3BC] text-sm bg-white focus:outline-none focus:border-[#C8963E]">
+              <option value="none">⚪ 无应力 / 辅助</option>
+              <option value="generator">🟢 产生应力 (SU+)</option>
+              <option value="consumer">🟠 消耗应力 (SU-)</option>
+            </select>
+          </div>
+        </div>
 
-      <textarea id="exportedHtmlTextarea" readonly rows="8" class="w-full p-3 bg-stone-50 border border-zinc-300 rounded-xl font-mono text-xs text-zinc-700 focus:outline-none select-all"></textarea>
+        <div>
+          <label class="block text-xs font-bold text-[#5C4524] mb-1">应力与关键参数标签</label>
+          <input id="fieldStressDetail" type="text" placeholder="例如：消耗 4×RPM SU / 自动节拍器" class="w-full px-3 py-2 rounded-xl border border-[#DFD3BC] text-sm focus:outline-none focus:border-[#C8963E]" />
+        </div>
 
-      <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
-        <button onclick="closeHtmlExportModal()" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs sm:text-sm font-medium transition">
-          关闭
-        </button>
-        <button onclick="copyExportedHtmlFromModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brass-500 hover:bg-brass-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-          <i class="fa-regular fa-copy"></i>
-          <span>一键复制全部代码</span>
-        </button>
+        <div>
+          <label class="block text-xs font-bold text-[#5C4524] mb-1">主要合成材料（用逗号分隔）</label>
+          <input id="fieldMaterials" type="text" placeholder="例如：安山合金, 黄铜板, 红石火把" class="w-full px-3 py-2 rounded-xl border border-[#DFD3BC] text-sm focus:outline-none focus:border-[#C8963E]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#5C4524] mb-1">功能与工艺说明 *</label>
+          <textarea id="fieldDescription" rows="3" required placeholder="输入该方块在《机械动力》中的工作原理、特性与常见联动用法..." class="w-full px-3 py-2 rounded-xl border border-[#DFD3BC] text-sm focus:outline-none focus:border-[#C8963E]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#5C4524] mb-1">物品图标贴图（可选）</label>
+          <div class="flex items-center gap-3">
+            <img id="modalImagePreview" src="" alt="预览" class="hidden w-12 h-12 rounded-xl border border-[#DFD3BC] object-contain bg-[#FAF7F0] p-1 pixel-art" />
+            <input id="fieldImageInput" type="file" accept="image/*" class="text-xs text-[#6E5D44]" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[#EFE6D5] flex items-center justify-end gap-2">
+          <button id="cancelModalBtn" type="button" class="outline-warm-btn px-4 py-2 rounded-xl text-sm font-semibold">取消</button>
+          <button type="submit" class="brass-btn px-5 py-2 rounded-xl text-sm font-semibold">保存条目</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E5D8BF] shadow-xl max-w-sm w-full p-5">
+      <h4 id="confirmTitle" class="text-base font-extrabold text-[#4A2E0B]">确认操作</h4>
+      <p id="confirmMessage" class="text-xs sm:text-sm text-[#5E4E38] mt-2 leading-relaxed">确定要执行此操作吗？</p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="outline-warm-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold">取消</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#A13D2D] text-white hover:bg-[#893123]">确定</button>
       </div>
     </div>
   </div>
 
-  <!-- APPLICATION LOGIC -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastText" class="px-4 py-2.5 rounded-xl bg-[#3D270A]/95 text-[#FFF9EE] text-xs sm:text-sm font-semibold shadow-lg border border-[#7A5420]">提示信息</div>
+  </div>
+
+  <script id="embedded-catalog-data" type="application/json">
+  [
+    {"id":"item_hand_crank","jeiOrder":1,"name":"手摇曲柄","registryId":"create:hand_crank","category":"动力源","stressType":"generator","stressDetail":"产生 256 SU（32 RPM，消耗饥饿值）","image":"","pixelated":true,"materials":["木板","安山合金"],"recipes":[],"description":"《机械动力》最基础的手动初始动力源，右键持续摇动可产生稳定的旋转应力，适合前期驱动砂轮、动力搅拌器或早期应力测试。","createdAt":1700000001000,"updatedAt":1700000001000},
+    {"id":"item_water_wheel","jeiOrder":2,"name":"水车","registryId":"create:water_wheel","category":"动力源","stressType":"generator","stressDetail":"产生 256 SU（8 RPM）","image":"","pixelated":true,"materials":["木板","传动杆"],"recipes":[],"description":"利用水流冲击叶片旋转产生稳定持续的旋转应力，同轴串联多个水车可线性叠加总应力容量，是前期最可靠的自动化动力来源。","createdAt":1700000002000,"updatedAt":1700000002000},
+    {"id":"item_large_water_wheel","jeiOrder":3,"name":"大型水车","registryId":"create:large_water_wheel","category":"动力源","stressType":"generator","stressDetail":"产生 512 SU（4 RPM）","image":"","pixelated":true,"materials":["木板","水车"],"recipes":[],"description":"直径 3×3 的大型水力旋转装置，虽然基础转速较低，但单个即可提供双倍于普通水车的应力输出，适合搭配大齿轮增速使用。","createdAt":1700000003000,"updatedAt":1700000003000},
+    {"id":"item_windmill_bearing","jeiOrder":4,"name":"风车轴承","registryId":"create:windmill_bearing","category":"动力源","stressType":"generator","stressDetail":"最高产生 8192 SU（1~16 RPM）","image":"","pixelated":true,"materials":["木台阶","安山机壳","传动杆"],"recipes":[],"description":"将粘连的风帆或羊毛方块组装为大型旋转风车结构，每连接 8 个有效风帆方块便会提升 1 RPM 转速与 512 SU 应力容量。","createdAt":1700000004000,"updatedAt":1700000004000},
+    {"id":"item_sail_frame","jeiOrder":5,"name":"风车框架","registryId":"create:sail_frame","category":"动力源","stressType":"none","stressDetail":"无需强力胶自动粘连风帆骨架","image":"","pixelated":true,"materials":["木板","木棍","安山合金"],"recipes":[],"description":"轻量化风车结构骨架方块，与风车轴承及风帆相邻放置时无需使用强力胶即可自动粘连为整体旋转风车，与普通风帆同样计入风车有效面积。","createdAt":1700000095000,"updatedAt":1700000095000},
+    {"id":"item_white_sail","jeiOrder":6,"name":"风帆","registryId":"create:white_sail","category":"动力源","stressType":"none","stressDetail":"无需强力胶自动粘连风车叶片","image":"","pixelated":true,"materials":["风车框架","羊毛"],"recipes":[],"description":"专用于风车结构的帆面方块，相邻放置时无需额外使用强力胶即可自动粘连在风车轴承上，还可使用染料染成多种颜色。","createdAt":1700000005000,"updatedAt":1700000005000},
+    {"id":"item_steam_engine","jeiOrder":7,"name":"蒸汽引擎","registryId":"create:steam_engine","category":"动力源","stressType":"generator","stressDetail":"最高产生 16384 SU / 个（64 RPM）","image":"","pixelated":true,"materials":["金板","安山合金","铜块"],"recipes":[],"description":"《机械动力》后期核心高功率动力源，需贴附在有热源加热并持续供水的流体储罐锅炉上，再通过传动杆连接输出海量应力。","createdAt":1700000006000,"updatedAt":1700000006000},
+    {"id":"item_shaft","jeiOrder":8,"name":"传动杆","registryId":"create:shaft","category":"传动组件","stressType":"none","stressDetail":"无应力消耗 · 直线传递旋转动力","image":"","pixelated":true,"materials":["安山合金"],"recipes":[],"description":"最基础的直线旋转动力传输轴，可用于连接动力源与各类机械装置，也可套上安山机壳或黄铜机壳进行美观封装。","createdAt":1700000007000,"updatedAt":1700000007000},
+    {"id":"item_cogwheel","jeiOrder":9,"name":"小齿轮","registryId":"create:cogwheel","category":"传动组件","stressType":"none","stressDetail":"无应力消耗 · 同向或垂直啮合传动","image":"","pixelated":true,"materials":["传动杆","木板"],"recipes":[],"description":"《机械动力》中最基础的旋转动力传递组件，可与相邻的同向或垂直小齿轮啮合传动，也能与大齿轮配合实现 2 倍加速或减速变速。","createdAt":1700000008000,"updatedAt":1700000008000},
+    {"id":"item_large_cogwheel","jeiOrder":10,"name":"大齿轮","registryId":"create:large_cogwheel","category":"传动组件","stressType":"none","stressDetail":"无应力消耗 · 2:1 齿轮比变速核心","image":"","pixelated":true,"materials":["传动杆","木板"],"recipes":[],"description":"直径更大的齿轮组件，与小齿轮斜角啮合时可将转速加倍或减半（2:1 传动比），也可用于改变垂直旋转轴方向。","createdAt":1700000009000,"updatedAt":1700000009000},
+    {"id":"item_gearbox","jeiOrder":11,"name":"齿轮箱","registryId":"create:gearbox","category":"传动组件","stressType":"none","stressDetail":"无应力消耗 · 四向水平轴向转换","image":"","pixelated":true,"materials":["小齿轮","安山机壳"],"recipes":[],"description":"内部集成四个啮合齿轮的紧凑转向箱，可在同一平面内将旋转动力向四个水平方向分配或转向 90 度（支持垂直版齿轮箱）。","createdAt":1700000010000,"updatedAt":1700000010000},
+    {"id":"item_clutch","jeiOrder":12,"name":"离合器","registryId":"create:clutch","category":"传动组件","stressType":"none","stressDetail":"红石信号控制动力通断","image":"","pixelated":true,"materials":["传动杆","安山机壳","红石粉"],"recipes":[],"description":"串接在传动杆线路中，当接收到红石信号时立即断开后半段旋转动力传输，断开红石信号后恢复连通。","createdAt":1700000011000,"updatedAt":1700000011000},
+    {"id":"item_gearshift","jeiOrder":13,"name":"反转齿轮箱","registryId":"create:gearshift","category":"传动组件","stressType":"none","stressDetail":"红石信号反转输出旋转方向","image":"","pixelated":true,"materials":["小齿轮","安山机壳","红石粉"],"recipes":[],"description":"接收红石信号时使输出端传动杆的旋转方向立即逆转，常与起重机、绳索滑轮或动力活塞配合控制往复运动。","createdAt":1700000012000,"updatedAt":1700000012000},
+    {"id":"item_encased_chain_drive","jeiOrder":14,"name":"链式传动轮","registryId":"create:encased_chain_drive","category":"传动组件","stressType":"none","stressDetail":"无应力消耗 · 链条传动与空中物流导轨","image":"","pixelated":true,"materials":["安山机壳","铁粒"],"recipes":[],"description":"多个链式传动轮并排可同步传递旋转动力，在 Create 6.0 中还可使用铁链斜向远距离连接作为空中物流传输索道，搭配货物蛙港自动运送纸箱。","createdAt":1700000013000,"updatedAt":1700000013000},
+    {"id":"item_adjustable_chain_gearshift","jeiOrder":15,"name":"可调式链式齿轮箱","registryId":"create:adjustable_chain_gearshift","category":"传动组件","stressType":"none","stressDetail":"根据红石信号强度无级变速（最高 2 倍）","image":"","pixelated":true,"materials":["链式传动轮","电子管"],"recipes":[],"description":"连接在链式传动轮阵列中，能根据输入红石信号的模拟强度（0~15 级）精确调节输出转速，实现细腻的速度控制。","createdAt":1700000015000,"updatedAt":1700000015000},
+    {"id":"item_belt","jeiOrder":16,"name":"动力传送带","registryId":"create:belt_connector","category":"传动组件","stressType":"none","stressDetail":"连接两根同向水平/45°传动杆","image":"","pixelated":true,"materials":["干海带"],"recipes":[],"description":"连接两根平行传动杆形成运输带，既能同步传递旋转动力，也能平稳输送物品并配合鼓风机、注液器、辊压机等进行流水线加工。","createdAt":1700000016000,"updatedAt":1700000016000},
+    {"id":"item_rotation_speed_controller","jeiOrder":17,"name":"转速控制器","registryId":"create:rotation_speed_controller","category":"传动组件","stressType":"none","stressDetail":"精确设定输出转速（-256 ~ +256 RPM）","image":"","pixelated":true,"materials":["精密构件","黄铜机壳"],"recipes":[],"description":"顶部放置大齿轮后，可通过侧面的数值滚轮直接精确设定输出转速与旋转方向，是中后期工业流水线调速的终极神器。","createdAt":1700000017000,"updatedAt":1700000017000},
+    {"id":"item_sequenced_gearshift","jeiOrder":18,"name":"序列齿轮箱","registryId":"create:sequenced_gearshift","category":"传动组件","stressType":"none","stressDetail":"按预设指令序列精确转动指定角度/距离","image":"","pixelated":true,"materials":["小齿轮","黄铜机壳","电子管"],"recipes":[],"description":"收到一次红石脉冲后，按照界面中编排的多步指令序列（旋转角度、活塞移动距离、等待时间、速度倍率）精确执行动作后自动停止。","createdAt":1700000018000,"updatedAt":1700000018000},
+    {"id":"item_speedometer","jeiOrder":19,"name":"速度表","registryId":"create:speedometer","category":"传动组件","stressType":"none","stressDetail":"显示当前网络转速（RPM）","image":"","pixelated":true,"materials":["指南针","安山机壳"],"recipes":[],"description":"接入旋转网络后通过指针实时显示当前转速（RPM），戴上工程师护目镜准星对准时可直接读取精确数字。","createdAt":1700000019000,"updatedAt":1700000019000},
+    {"id":"item_stressometer","jeiOrder":20,"name":"应力表","registryId":"create:stressometer","category":"传动组件","stressType":"none","stressDetail":"显示当前网络应力负载百分比","image":"","pixelated":true,"materials":["指南针","安山机壳"],"recipes":[],"description":"实时监测整个动力网络的已用应力与总应力上限，也可接入红石比较器输出对应负载强度的红石信号防止过载停机。","createdAt":1700000020000,"updatedAt":1700000020000},
+    {"id":"item_millstone","jeiOrder":21,"name":"石磨","registryId":"create:millstone","category":"加工机械","stressType":"consumer","stressDetail":"消耗 4×RPM SU","image":"","pixelated":true,"materials":["小齿轮","安山机壳","石头"],"recipes":[],"description":"前期基础研磨加工机械，可将小麦磨成面粉、骨头磨成骨粉、圆石磨成沙砾以及各类花朵研磨为染料。","createdAt":1700000021000,"updatedAt":1700000021000},
+    {"id":"item_crushing_wheel","jeiOrder":22,"name":"粉碎轮","registryId":"create:crushing_wheel","category":"加工机械","stressType":"consumer","stressDetail":"消耗 8×RPM SU / 个（需成对相向旋转）","image":"","pixelated":true,"materials":["安山合金","木板","石头"],"recipes":[],"description":"一对相向旋转的大型粉碎轮，中间留一格空隙，可将原矿粉碎为双倍粉碎矿石并附带经验粒与副产物，是矿物增产的核心设备。","createdAt":1700000022000,"updatedAt":1700000022000},
+    {"id":"item_mechanical_press","jeiOrder":23,"name":"动力辊压机","registryId":"create:mechanical_press","category":"加工机械","stressType":"consumer","stressDetail":"消耗 8×RPM SU","image":"","pixelated":true,"materials":["传动杆","安山机壳","铁块"],"recipes":[],"description":"置于置物台或动力传送带上方一格，可将金属锭压制成金属板；置于工作盆上方时可将物品压合塑形为致密方块。","createdAt":1700000023000,"updatedAt":1700000023000},
+    {"id":"item_mechanical_mixer","jeiOrder":24,"name":"动力搅拌器","registryId":"create:mechanical_mixer","category":"加工机械","stressType":"consumer","stressDetail":"消耗 4×RPM SU（最低需 30 RPM）","image":"","pixelated":true,"materials":["小齿轮","安山机壳","搅拌器"],"recipes":[],"description":"置于工作盆上方一格，用于合成安山合金、黄铜锭、药水酿造与各类食物面团，部分高温配方需在工作盆下方放置烈焰人燃烧室加热。","createdAt":1700000024000,"updatedAt":1700000024000},
+    {"id":"item_basin","jeiOrder":25,"name":"工作盆","registryId":"create:basin","category":"加工机械","stressType":"none","stressDetail":"配合动力搅拌器 / 动力辊压机使用","image":"","pixelated":true,"materials":["安山合金"],"recipes":[],"description":"用于盛放固体物品与流体的加工容器，配合上方的动力搅拌器或动力辊压机完成多材料混合、冶炼与塑形加工。","createdAt":1700000025000,"updatedAt":1700000025000},
+    {"id":"item_encased_fan","jeiOrder":26,"name":"鼓风机","registryId":"create:encased_fan","category":"加工机械","stressType":"consumer","stressDetail":"消耗 2×RPM SU","image":"","pixelated":true,"materials":["传动杆","安山机壳","螺旋桨"],"recipes":[],"description":"吹出气流推拉实体与掉落物；气流穿过水、熔岩、营火或灵魂火时，可对传送带或地面的物品进行批量洗涤、熔炼、烟熏与缠魂加工。","createdAt":1700000026000,"updatedAt":1700000026000},
+    {"id":"item_mechanical_saw","jeiOrder":27,"name":"动力锯","registryId":"create:mechanical_saw","category":"加工机械","stressType":"consumer","stressDetail":"消耗 4×RPM SU","image":"","pixelated":true,"materials":["铁板","铁锭","安山机壳"],"recipes":[],"description":"锯刃朝上时可自动切割传送带上的原木与木板；锯刃水平朝前并接入动力时，只需砍断树干最底下一格即可整棵连锁砍伐树木。","createdAt":1700000027000,"updatedAt":1700000027000},
+    {"id":"item_mechanical_drill","jeiOrder":28,"name":"动力钻头","registryId":"create:mechanical_drill","category":"加工机械","stressType":"consumer","stressDetail":"消耗 4×RPM SU","image":"","pixelated":true,"materials":["安山合金","铁锭","安山机壳"],"recipes":[],"description":"接入旋转动力后持续挖掘正前方方块，常安装在矿车装配体或起重机结构上制作全自动隧道盾构机与刷石机收割机。","createdAt":1700000028000,"updatedAt":1700000028000},
+    {"id":"item_mechanical_harvester","jeiOrder":29,"name":"动力收割机","registryId":"create:mechanical_harvester","category":"加工机械","stressType":"none","stressDetail":"随动态结构移动自动收割并补种成熟作物","image":"","pixelated":true,"materials":["安山合金","铁板","安山机壳"],"recipes":[],"description":"安装在风车、矿车或起重机等动态结构上，经过成熟农作物时自动收获果实并保留种子重新种植，无需直接连接传动杆。","createdAt":1700000029000,"updatedAt":1700000029000},
+    {"id":"item_mechanical_plough","jeiOrder":30,"name":"动力犁","registryId":"create:mechanical_plough","category":"加工机械","stressType":"none","stressDetail":"随动态结构移动耕地与清理非碰撞方块","image":"","pixelated":true,"materials":["铁板","安山合金","安山机壳"],"recipes":[],"description":"安装在动态结构上移动时，可将前方泥土与草方块翻耕为耕地，同时清理雪层、草丛、铁轨并推开实体。","createdAt":1700000030000,"updatedAt":1700000030000},
+    {"id":"item_deployer","jeiOrder":31,"name":"机械手","registryId":"create:deployer","category":"加工机械","stressType":"consumer","stressDetail":"消耗 4×RPM SU","image":"","pixelated":true,"materials":["电子管","安山机壳","黄铜手部零件"],"recipes":[],"description":"模拟玩家右键或左键操作手持物品，是序列组装（如精密构件、火车轨道）中自动放置零件、种植作物或使用工具的核心执行器。","createdAt":1700000031000,"updatedAt":1700000031000},
+    {"id":"item_mechanical_crafter","jeiOrder":32,"name":"动力合成器","registryId":"create:mechanical_crafter","category":"加工机械","stressType":"consumer","stressDetail":"消耗 2×RPM SU / 格","image":"","pixelated":true,"materials":["电子管","黄铜机壳","工作台"],"recipes":[],"description":"可拼接成任意形状的多格合成阵列，用于制作粉碎轮、飞轮等超大异形配方（超过 3×3 网格），也可全自动完成常规工作台合成。","createdAt":1700000032000,"updatedAt":1700000032000},
+    {"id":"item_blaze_burner","jeiOrder":33,"name":"烈焰人燃烧室","registryId":"create:blaze_burner","category":"加工机械","stressType":"none","stressDetail":"提供加热（燃料）与超级加热（烈焰蛋糕）","image":"","pixelated":true,"materials":["空烈焰人燃烧室","烈焰人"],"recipes":[],"description":"用空燃烧室右键捕获烈焰人制成，投入煤炭或岩浆桶可为工作盆与蒸汽锅炉提供高温加热；喂食烈焰蛋糕可进入蓝火超级加热状态。","createdAt":1700000033000,"updatedAt":1700000033000},
+    {"id":"item_depot","jeiOrder":34,"name":"置物台","registryId":"create:depot","category":"物流与存储","stressType":"none","stressDetail":"静态单格加工与暂存台","image":"","pixelated":true,"materials":["安山合金","安山机壳"],"recipes":[],"description":"用于放置单组物品的稳固工作台面，可配合动力辊压机、注液器、机械手进行原地加工，也方便漏斗或溜槽提取成品。","createdAt":1700000034000,"updatedAt":1700000034000},
+    {"id":"item_weighted_ejector","jeiOrder":35,"name":"弹射置物台","registryId":"create:weighted_ejector","category":"物流与存储","stressType":"consumer","stressDetail":"消耗 2×RPM SU","image":"","pixelated":true,"materials":["金板","置物台","小齿轮"],"recipes":[],"description":"设置落点坐标与触发重量阈值后，当物品达到指定数量时将其按抛物线精准弹射到远处的传送带、工作盆或置物台上。","createdAt":1700000035000,"updatedAt":1700000035000},
+    {"id":"item_chute","jeiOrder":36,"name":"溜槽","registryId":"create:chute","category":"物流与存储","stressType":"none","stressDetail":"垂直与斜向高速重力物品管道","image":"","pixelated":true,"materials":["铁板","铁锭"],"recipes":[],"description":"利用重力垂直或斜向快速传输物品，在底部鼓风机的吹拂下还可实现垂直向上输送物品。","createdAt":1700000036000,"updatedAt":1700000036000},
+    {"id":"item_smart_chute","jeiOrder":37,"name":"智能溜槽","registryId":"create:smart_chute","category":"物流与存储","stressType":"none","stressDetail":"支持过滤槽与堆叠数量精确抽取","image":"","pixelated":true,"materials":["黄铜板","溜槽","电子管"],"recipes":[],"description":"升级版黄铜溜槽，侧面配有过滤槽与单次输出数量滚轮，仅允许匹配过滤条件的物品通过，并支持红石信号锁定。","createdAt":1700000037000,"updatedAt":1700000037000},
+    {"id":"item_andesite_funnel","jeiOrder":38,"name":"安山漏斗","registryId":"create:andesite_funnel","category":"物流与存储","stressType":"none","stressDetail":"贴附容器侧面进出传送带","image":"","pixelated":true,"materials":["安山合金","干海带"],"recipes":[],"description":"安装在箱子、工作盆或物品保险库侧面，用于在容器与传送带或地面之间自动输入/输出物品（用扳手可切换输入或输出方向）。","createdAt":1700000038000,"updatedAt":1700000038000},
+    {"id":"item_brass_funnel","jeiOrder":39,"name":"黄铜漏斗","registryId":"create:brass_funnel","category":"物流与存储","stressType":"none","stressDetail":"支持物品过滤与精确堆叠输出数量","image":"","pixelated":true,"materials":["电子管","黄铜锭","干海带"],"recipes":[],"description":"功能强大的黄铜级漏斗，自带物品过滤器与每次抽出数量控制，是分拣流水线与精确配料系统的核心接口。","createdAt":1700000039000,"updatedAt":1700000039000},
+    {"id":"item_andesite_tunnel","jeiOrder":40,"name":"安山隧道","registryId":"create:andesite_tunnel","category":"物流与存储","stressType":"none","stressDetail":"自动从传送带分流 1 个物品到侧面","image":"","pixelated":true,"materials":["安山合金","干海带"],"recipes":[],"description":"架设在动力传送带上方，当整组物品经过时会自动分出 1 个到相邻侧面的传送带，并阻挡多余气流穿过。","createdAt":1700000040000,"updatedAt":1700000040000},
+    {"id":"item_brass_tunnel","jeiOrder":41,"name":"黄铜隧道","registryId":"create:brass_tunnel","category":"物流与存储","stressType":"none","stressDetail":"多路并行传送带智能分拣与轮询分配","image":"","pixelated":true,"materials":["电子管","黄铜锭","干海带"],"recipes":[],"description":"横跨多条并行传送带时自动合并为一个智能分拣网络，支持按过滤条件分流、轮询均匀分配以及等待齐套后同步放行。","createdAt":1700000041000,"updatedAt":1700000041000},
+    {"id":"item_mechanical_arm","jeiOrder":42,"name":"动力臂","registryId":"create:mechanical_arm","category":"物流与存储","stressType":"consumer","stressDetail":"消耗 2×RPM SU","image":"","pixelated":true,"materials":["黄铜板","黄铜机壳","精密构件","安山合金"],"recipes":[],"description":"可编程多点抓取机械臂，放置前用它右键标记多个输入源（传送带、置物台等）与输出目标，接入动力后自动高速搬运物品。","createdAt":1700000042000,"updatedAt":1700000042000},
+    {"id":"item_item_vault","jeiOrder":43,"name":"物品保险库","registryId":"create:item_vault","category":"物流与存储","stressType":"none","stressDetail":"最高扩展至 3×3×9 的超大容量仓储库","image":"","pixelated":true,"materials":["铁板","木桶"],"recipes":[],"description":"多方块大容量工业仓库（每格提供 20 格标准箱容量），虽不可手动右键打开界面，但与漏斗、溜槽及 Create 6.0 打包机完美联动。","createdAt":1700000043000,"updatedAt":1700000043000},
+    {"id":"item_package_frogport","jeiOrder":44,"name":"货物蛙港","registryId":"create:package_frogport","category":"物流与存储","stressType":"none","stressDetail":"绑定链式传动轮空中自动收发物流纸箱","image":"","pixelated":true,"materials":["安山合金","物品保险库","史莱姆球"],"recipes":[],"description":"Create 6.0 空中锁链物流系统的核心站点方块：放置在链式传动轮下方即可绑定索道，设置站点地址名称后，会自动伸舌抓取对应地址的纸箱放入下方容器，或将打包机输出的纸箱投递至空中链条网络。","createdAt":1700000096000,"updatedAt":1700000096000},
+    {"id":"item_packager","jeiOrder":45,"name":"打包机","registryId":"create:packager","category":"物流与存储","stressType":"none","stressDetail":"将容器内物品封装为带地址的物流纸箱","image":"","pixelated":true,"materials":["铁锭","黄铜机壳","红石粉"],"recipes":[],"description":"Create 6.0 纸箱物流封装机：贴附在物品保险库或箱子侧面，既可响应仓储网络请求将散装物品打包为带有目标地址标签的纸箱推出，也能接收传入的纸箱自动拆包将物品存入容器。","createdAt":1700000097000,"updatedAt":1700000097000},
+    {"id":"item_repackager","jeiOrder":46,"name":"理包机","registryId":"create:repackager","category":"物流与存储","stressType":"none","stressDetail":"汇总拆包同一订单的零散纸箱并重新合包","image":"","pixelated":true,"materials":["打包机","精密构件"],"recipes":[],"description":"Create 6.0 订单整合中枢（常被称为礼包机）：专门接收来自不同仓库的同一订单分批零散纸箱，等待该订单全部零件到齐后自动拆包并重新整合封装为单个完整订单包裹发出，避免工作台合成材料散落混乱。","createdAt":1700000098000,"updatedAt":1700000098000},
+    {"id":"item_fluid_pipe","jeiOrder":47,"name":"流体管道","registryId":"create:fluid_pipe","category":"流体与蒸汽","stressType":"none","stressDetail":"全封闭铜制流体传输管路","image":"","pixelated":true,"materials":["铜板","铜锭"],"recipes":[],"description":"用于连接流体储罐、动力泵、注液器与分液池的铜制管道，使用扳手右键管道连接处可切换透明观察窗状态。","createdAt":1700000044000,"updatedAt":1700000044000},
+    {"id":"item_mechanical_pump","jeiOrder":48,"name":"动力泵","registryId":"create:mechanical_pump","category":"流体与蒸汽","stressType":"consumer","stressDetail":"消耗 4×RPM SU","image":"","pixelated":true,"materials":["小齿轮","流体管道"],"recipes":[],"description":"驱动流体在管道中定向流动的核心动力设备，每台动力泵可向前后各推送最多 15 格距离的流体，用扳手可反转抽吸方向。","createdAt":1700000045000,"updatedAt":1700000045000},
+    {"id":"item_fluid_valve","jeiOrder":49,"name":"流体阀门","registryId":"create:fluid_valve","category":"流体与蒸汽","stressType":"none","stressDetail":"旋转动力控制流体管道通断","image":"","pixelated":true,"materials":["铁板","流体管道"],"recipes":[],"description":"串接在流体管道中，通过侧面接入一小段旋转动力来开启或关闭内部闸门，实现流体管路的自动化控制。","createdAt":1700000046000,"updatedAt":1700000046000},
+    {"id":"item_copper_valve_handle","jeiOrder":50,"name":"铜阀门手轮","registryId":"create:copper_valve_handle","category":"流体与蒸汽","stressType":"none","stressDetail":"手动旋转脉冲控制阀门或精准转角","image":"","pixelated":true,"materials":["铜板","安山合金"],"recipes":[],"description":"安装在流体阀门或传动杆末端，玩家右键可按预设角度手动转动手轮，支持染料上色以区分不同管路。","createdAt":1700000047000,"updatedAt":1700000047000},
+    {"id":"item_fluid_tank","jeiOrder":51,"name":"流体储罐","registryId":"create:fluid_tank","category":"流体与蒸汽","stressType":"none","stressDetail":"最高扩展至 3×3×32 的多方块储液罐与蒸汽锅炉","image":"","pixelated":true,"materials":["铜板","玻璃"],"recipes":[],"description":"多方块流体存储容器（每格可存 8 桶流体），在下方放置烈焰人燃烧室并持续注水后即转化为蒸汽锅炉，可挂载蒸汽引擎发电。","createdAt":1700000048000,"updatedAt":1700000048000},
+    {"id":"item_hose_pulley","jeiOrder":52,"name":"软管滑轮","registryId":"create:hose_pulley","category":"流体与蒸汽","stressType":"consumer","stressDetail":"消耗 4×RPM SU · 大面积抽取或排放流体","image":"","pixelated":true,"materials":["铜机壳","干海带块","铜板"],"recipes":[],"description":"接入旋转动力后向下垂放软管抽取或填充整片湖泊/岩浆海；当连接的流体池体积达到 10,000 格以上时，将被判定为无限流体源。","createdAt":1700000049000,"updatedAt":1700000049000},
+    {"id":"item_item_drain","jeiOrder":53,"name":"分液池","registryId":"create:item_drain","category":"流体与蒸汽","stressType":"none","stressDetail":"清空装有流体的桶、玻璃瓶与流体容器","image":"","pixelated":true,"materials":["铁栏杆","铜机壳"],"recipes":[],"description":"顶部配有金属滤网，将装有水、熔岩、蜂蜜或药水的桶/瓶放在上面时会自动清空并把流体收集到底部储槽中。","createdAt":1700000050000,"updatedAt":1700000050000},
+    {"id":"item_spout","jeiOrder":54,"name":"注液器","registryId":"create:spout","category":"流体与蒸汽","stressType":"none","stressDetail":"向下方置物台或传送带物品注入流体","image":"","pixelated":true,"materials":["铜机壳","干海带"],"recipes":[],"description":"置于置物台或动力传送带上方一格，可将管道输入的熔岩、水、巧克力、蜂蜜或药水精准注入下方物品中完成注液合成。","createdAt":1700000051000,"updatedAt":1700000051000},
+    {"id":"item_mechanical_piston","jeiOrder":55,"name":"动力活塞","registryId":"create:mechanical_piston","category":"列车与动态结构","stressType":"consumer","stressDetail":"消耗 4×RPM SU","image":"","pixelated":true,"materials":["木板","安山机壳","活塞扩展杆"],"recipes":[],"description":"通过不断接长后方的活塞扩展杆，将前方粘连的整片方块结构平滑直线推出或拉回，常用于隐藏门与自动农场。","createdAt":1700000052000,"updatedAt":1700000052000},
+    {"id":"item_mechanical_bearing","jeiOrder":56,"name":"动力轴承","registryId":"create:mechanical_bearing","category":"列车与动态结构","stressType":"consumer","stressDetail":"消耗 4×RPM SU","image":"","pixelated":true,"materials":["木台阶","安山机壳","传动杆"],"recipes":[],"description":"接入旋转动力后带动前方粘连的整个建筑结构持续旋转，适合建造大型时钟、旋转门、摩天轮或旋转收割农场。","createdAt":1700000053000,"updatedAt":1700000053000},
+    {"id":"item_rope_pulley","jeiOrder":57,"name":"绳索滑轮","registryId":"create:rope_pulley","category":"列车与动态结构","stressType":"consumer","stressDetail":"消耗 4×RPM SU · 垂直卷扬升降平台","image":"","pixelated":true,"materials":["安山机壳","羊毛","铁板"],"recipes":[],"description":"通过收放垂吊绳索实现动态结构的垂直升降（正转下降、反转上升），适合矿井吊篮、可升降桥梁、闸门与单程垂直移动结构（若需多楼层自动停靠电梯请使用独立的「电梯滑轮」）。","createdAt":1700000054000,"updatedAt":1700000054000},
+    {"id":"item_elevator_pulley","jeiOrder":58,"name":"电梯滑轮","registryId":"create:elevator_pulley","category":"列车与动态结构","stressType":"consumer","stressDetail":"消耗 4×RPM SU · Create 6.0 多楼层独立电梯核心","image":"","pixelated":true,"materials":["黄铜机壳","绳索滑轮","铁板"],"recipes":[],"description":"Create 6.0 与普通绳索滑轮区分开的独立电梯驱动方块：与井道内成对安装的「红石触点（电梯触点）」及电梯轿厢组装后，即可自动识别各楼层名称与高度，支持跨楼层呼叫、平稳加减速停靠以及轿厢内按钮直达任意楼层。","createdAt":1700000055000,"updatedAt":1700000055000},
+    {"id":"item_redstone_contact","jeiOrder":59,"name":"红石触点","registryId":"create:redstone_contact","category":"列车与动态结构","stressType":"none","stressDetail":"全动态结构通用接触触发 / 主要用于电梯楼层停靠","image":"","pixelated":true,"materials":["圆石","铁板","红石粉"],"recipes":[],"description":"适用于所有动态结构（如矿车、起重机、动力活塞、旋转机械臂、绳索滑轮及电梯等）的通用接触感应方块：当两个红石触点随动态结构移动至面对面正对位置时，立即向后方输出红石信号；其最主要的用途是搭配「电梯滑轮」使用——在电梯轿厢与各楼层井道壁放置红石触点并组装电梯后，会自动转换为「电梯触点」以精准标记并命名每一层停靠点。","createdAt":1700000092000,"updatedAt":1700000092000},
+    {"id":"item_gantry_carriage","jeiOrder":60,"name":"起重机取物器","registryId":"create:gantry_carriage","category":"列车与动态结构","stressType":"none","stressDetail":"沿起重机杆直线滑行并可向侧面输出动力","image":"","pixelated":true,"materials":["木台阶","安山机壳","小齿轮"],"recipes":[],"description":"官方译名为「起重机取物器」（部分早期汉化也称龙门滑车），挂装在起重机杆上随着杆体旋转而沿直线平移，还能将旋转动力传递给自身粘连的挖掘机或机械臂，实现二维大面积全自动作业。","createdAt":1700000056000,"updatedAt":1700000056000},
+    {"id":"item_gantry_shaft","jeiOrder":61,"name":"起重机杆","registryId":"create:gantry_shaft","category":"列车与动态结构","stressType":"none","stressDetail":"起重机取物器滑行导轨与动力传输轴","image":"","pixelated":true,"materials":["安山合金","红石粉"],"recipes":[],"description":"官方译名为「起重机杆」（部分早期汉化也称龙门杆），多根首尾相连组成起重机平移轨道并传递旋转动力，反转旋转方向即可控制起重机取物器往返移动。","createdAt":1700000057000,"updatedAt":1700000057000},
+    {"id":"item_cart_assembler","jeiOrder":62,"name":"矿车装配体","registryId":"create:cart_assembler","category":"列车与动态结构","stressType":"none","stressDetail":"红石激活将上方结构组装为可移动矿车实体","image":"","pixelated":true,"materials":["安山合金","红石粉","原木"],"recipes":[],"description":"架设在铁轨上方，接收红石信号后将上方强力胶粘连的方块组装为随矿车行驶的移动机械（如自动铺轨盾构机）。","createdAt":1700000058000,"updatedAt":1700000058000},
+    {"id":"item_portable_storage_interface","jeiOrder":63,"name":"移动式存储接口","registryId":"create:portable_storage_interface","category":"列车与动态结构","stressType":"none","stressDetail":"动态结构与地面仓库自动对接卸货","image":"","pixelated":true,"materials":["安山机壳","溜槽"],"recipes":[],"description":"一个安装在动态结构上、另一个固定在地面仓库旁，当两者随运动面对面正对时自动锁定并高速传输全部库存物品。","createdAt":1700000059000,"updatedAt":1700000059000},
+    {"id":"item_train_station","jeiOrder":64,"name":"列车站台","registryId":"create:track_station","category":"列车与动态结构","stressType":"none","stressDetail":"组装列车、设定车站名称与自动调度停靠","image":"","pixelated":true,"materials":["火车机壳","指南针"],"recipes":[],"description":"绑定在火车轨道上，用于将轨道上的转向架与车厢组装为完整列车，并作为列车时刻表自动行驶与精准停靠的车站坐标。","createdAt":1700000060000,"updatedAt":1700000060000},
+    {"id":"item_train_controls","jeiOrder":65,"name":"列车控制器","registryId":"create:controls","category":"列车与动态结构","stressType":"none","stressDetail":"玩家手动驾驶列车或交由烈焰人/生物自动驾驶","image":"","pixelated":true,"materials":["火车机壳","精密构件","拉杆"],"recipes":[],"description":"安装在列车驾驶室内，玩家右键入座即可通过方向键操控列车加减速与鸣笛；若前方座位坐有烈焰人或生物，则可执行自动时刻表运行。","createdAt":1700000061000,"updatedAt":1700000061000},
+    {"id":"item_wrench","jeiOrder":66,"name":"扳手","registryId":"create:wrench","category":"装备与工具","stressType":"none","stressDetail":"旋转方块朝向、潜行右键秒拆机械组件","image":"","pixelated":true,"materials":["金板","小齿轮","木棍"],"recipes":[],"description":"《机械动力》工程师必备多功能工具：右键可绕轴旋转绝大多数机械组件的朝向，潜行+右键可直接无损拆卸机械方块并收入背包。","createdAt":1700000074000,"updatedAt":1700000074000},
+    {"id":"item_goggles","jeiOrder":67,"name":"工程师护目镜","registryId":"create:goggles","category":"装备与工具","stressType":"none","stressDetail":"佩戴后查看精确转速、应力数值与流体储量","image":"","pixelated":true,"materials":["金板","玻璃","线"],"recipes":[],"description":"佩戴在头盔栏（或饰品栏）后，准星对准任意动力机械、应力表、储液罐或蒸汽锅炉时，屏幕上会直接显示详细的 RPM 转速、SU 应力负载与流体容量数据。","createdAt":1700000075000,"updatedAt":1700000075000},
+    {"id":"item_super_glue","jeiOrder":68,"name":"强力胶","registryId":"create:super_glue","category":"装备与工具","stressType":"none","stressDetail":"框选粘连多个方块组成整体动态结构","image":"","pixelated":true,"materials":["铁板","史莱姆球","铁粒"],"recipes":[],"description":"在组装风车、旋转门、盾构矿车或电梯轿厢时，依次右键框选两个对角顶点即可将范围内的多个方块粘连为一个整体动态结构。","createdAt":1700000076000,"updatedAt":1700000076000},
+    {"id":"item_sand_paper","jeiOrder":69,"name":"砂纸","registryId":"create:sand_paper","category":"装备与工具","stressType":"none","stressDetail":"打磨玫瑰石英制作磨制玫瑰石英","image":"","pixelated":true,"materials":["纸","沙子"],"recipes":[],"description":"主手持砂纸、副手持玫瑰石英（或扔在地上）长按右键即可打磨出「磨制玫瑰石英」，用于合成核心元件电子管（另有耐久更高的红沙纸）。","createdAt":1700000077000,"updatedAt":1700000077000},
+    {"id":"item_extendo_grip","jeiOrder":70,"name":"加长机械臂","registryId":"create:extendo_grip","category":"装备与工具","stressType":"none","stressDetail":"大幅增加方块放置/破坏与实体交互距离（消耗背负式气罐空气）","image":"","pixelated":true,"materials":["黄铜手部零件","精密构件","木棍"],"recipes":[],"description":"持握在主手或副手时可显著延伸玩家的方块触及与攻击距离；若在身上穿戴充有压缩空气的「背负式气罐」，使用过程中将优先消耗气压而非自身耐久度。","createdAt":1700000078000,"updatedAt":1700000078000},
+    {"id":"item_potato_cannon","jeiOrder":71,"name":"马铃薯加农炮","registryId":"create:potato_cannon","category":"装备与工具","stressType":"none","stressDetail":"发射各类农作物与食物进行远程攻击（消耗背负式气罐空气）","image":"","pixelated":true,"materials":["安山合金","铜管","精密构件"],"recipes":[],"description":"趣味十足的高威力气动远程武器，装填马铃薯、烤马铃薯、甜菜根、胡萝卜或金苹果等食物作为弹药发射，不同作物拥有不同伤害、射速与特殊效果。","createdAt":1700000079000,"updatedAt":1700000079000},
+    {"id":"item_wand_of_symmetry","jeiOrder":72,"name":"对称之杖","registryId":"create:wand_of_symmetry","category":"装备与工具","stressType":"none","stressDetail":"创造/建筑辅助镜像对称放置与破坏方块","image":"","pixelated":true,"materials":["精密构件","末影珍珠","黑曜石","玻璃"],"recipes":[],"description":"在地面放置对称平面锚点后，玩家在任意一侧放置或破坏方块时，对称之杖会在镜像位置同步执行相同建造操作，大幅加快大型工程建筑效率。","createdAt":1700000080000,"updatedAt":1700000080000},
+    {"id":"item_copper_backtank","jeiOrder":73,"name":"背负式气罐","registryId":"create:copper_backtank","category":"装备与工具","stressType":"none","stressDetail":"储存压缩空气并为水下呼吸及气动工具供能","image":"","pixelated":true,"materials":["安山合金","铜块","铜锭"],"recipes":[],"description":"置于旋转动力下方即可将旋转应力转化为压缩空气储存其中；穿戴在胸甲栏时不仅能在水下自动补充氧气条，还可为加长机械臂、马铃薯加农炮等气动工具持续供能。","createdAt":1700000081000,"updatedAt":1700000081000},
+    {"id":"item_diving_helmet","jeiOrder":74,"name":"潜水头盔","registryId":"create:diving_helmet","category":"装备与工具","stressType":"none","stressDetail":"配合背负式气罐实现水下持久呼吸","image":"","pixelated":true,"materials":["铜锭","玻璃"],"recipes":[],"description":"铜制重型潜水头盔，佩戴后配合背负式气罐可在深水环境中持续消耗气罐空气维持呼吸，免受水下窒息困扰。","createdAt":1700000082000,"updatedAt":1700000082000},
+    {"id":"item_diving_boots","jeiOrder":75,"name":"潜水靴","registryId":"create:diving_boots","category":"装备与工具","stressType":"none","stressDetail":"水下沉底行走与防冲刷稳定靴","image":"","pixelated":true,"materials":["铜锭","安山合金"],"recipes":[],"description":"加重的铜制潜水靴子，穿戴后在水中不会上浮而是稳健沉底行走，且不会受到水流或动力传送带的推动影响。","createdAt":1700000083000,"updatedAt":1700000083000},
+    {"id":"item_netherite_backtank","jeiOrder":76,"name":"下界合金背负式气罐","registryId":"create:netherite_backtank","category":"装备与工具","stressType":"none","stressDetail":"防火防熔岩的高级压缩空气背包","image":"","pixelated":true,"materials":["背负式气罐","下界合金锭"],"recipes":[],"description":"经下界合金锻造升级的顶级背负式气罐，具备高额护甲值与火焰/熔岩抗性，配合下界合金潜水装备可在岩浆海中自由作业。","createdAt":1700000084000,"updatedAt":1700000084000},
+    {"id":"item_netherite_diving_helmet","jeiOrder":77,"name":"下界合金潜水头盔","registryId":"create:netherite_diving_helmet","category":"装备与工具","stressType":"none","stressDetail":"熔岩与水下双环境防护呼吸头盔","image":"","pixelated":true,"materials":["潜水头盔","下界合金锭"],"recipes":[],"description":"由下界合金强化的特种潜水头盔，穿戴全套下界合金潜水装备并背负气罐时，可在熔岩湖底获得清晰视野与免疫灼烧保护。","createdAt":1700000085000,"updatedAt":1700000085000},
+    {"id":"item_netherite_diving_boots","jeiOrder":78,"name":"下界合金潜水靴","registryId":"create:netherite_diving_boots","category":"装备与工具","stressType":"none","stressDetail":"水下与熔岩池底部稳固行走护靴","image":"","pixelated":true,"materials":["潜水靴","下界合金锭"],"recipes":[],"description":"下界合金升级版重型潜水靴，兼顾高护甲韧性与流体底部稳固抓地力。","createdAt":1700000086000,"updatedAt":1700000086000},
+    {"id":"item_clipboard","jeiOrder":79,"name":"剪贴板","registryId":"create:clipboard","category":"装备与工具","stressType":"none","stressDetail":"随身待办清单与机械参数配置复制器","image":"","pixelated":true,"materials":["安山合金","木板","纸"],"recipes":[],"description":"手持右键可记录多页工程待办事项清单，也可放置展示；更实用的是可以对过滤器、速度控制器等组件右键复制参数设置并批量粘贴应用。","createdAt":1700000087000,"updatedAt":1700000087000},
+    {"id":"item_cardboard_helmet","jeiOrder":80,"name":"纸板头盔","registryId":"create:cardboard_helmet","category":"装备与工具","stressType":"none","stressDetail":"纸板伪装套装头部组件","image":"","pixelated":true,"materials":["纸板"],"recipes":[],"description":"《机械动力》纸板伪装盔甲的头部部件，集齐全套纸板护甲后按下潜行键即可缩进纸箱中进行潜行伪装。","createdAt":1700000088000,"updatedAt":1700000088000},
+    {"id":"item_cardboard_chestplate","jeiOrder":81,"name":"纸板胸甲","registryId":"create:cardboard_chestplate","category":"装备与工具","stressType":"none","stressDetail":"纸板伪装套装胸部组件","image":"","pixelated":true,"materials":["纸板"],"recipes":[],"description":"《机械动力》纸板伪装盔甲的胸部部件，全套穿戴并在潜行状态下可化身静止的物流纸箱迷惑敌对生物。","createdAt":1700000089000,"updatedAt":1700000089000},
+    {"id":"item_cardboard_leggings","jeiOrder":82,"name":"纸板护腿","registryId":"create:cardboard_leggings","category":"装备与工具","stressType":"none","stressDetail":"纸板伪装套装腿部组件","image":"","pixelated":true,"materials":["纸板"],"recipes":[],"description":"《机械动力》纸板伪装盔甲的腿部部件，轻量环保但防御力有限，主打潜行箱体伪装娱乐与偷袭效果。","createdAt":1700000090000,"updatedAt":1700000090000},
+    {"id":"item_cardboard_boots","jeiOrder":83,"name":"纸板靴子","registryId":"create:cardboard_boots","category":"装备与工具","stressType":"none","stressDetail":"纸板伪装套装足部组件","image":"","pixelated":true,"materials":["纸板"],"recipes":[],"description":"《机械动力》纸板伪装盔甲的足部靴子（也可称为纸板鞋子），与其他三件纸板护甲共同穿戴并在潜行状态下即可伪装为物流纸箱躲避敌对生物追踪。","createdAt":1700000091000,"updatedAt":1700000091000},
+    {"id":"item_pulse_timer","jeiOrder":84,"name":"脉冲计时器","registryId":"create:pulse_timer","category":"红石与逻辑","stressType":"none","stressDetail":"自动节拍器（2 游戏刻 ~ 30 分钟循环脉冲）","image":"","pixelated":true,"materials":["黄铜板","红石火把","紫水晶碎片","石头"],"recipes":[],"description":"《机械动力》中的「自动节拍器」（部分玩家也称脉冲发生器）：无需任何外部红石输入，放置后准星对准滚动滚轮（或按住右键）即可设置 2 游戏刻（0.1 秒）至 30 分钟的任意精确间隔，每隔设定时间便会自动输出一次极短红石脉冲；若给输入端通入持续红石信号则会暂停计时，断开后恢复循环，非常适合搭配序列齿轮箱定时收割农场或触发动力臂。","createdAt":1700000106000,"updatedAt":1700000106000},
+    {"id":"item_pulse_repeater","jeiOrder":85,"name":"脉冲中继器","registryId":"create:pulse_repeater","category":"红石与逻辑","stressType":"none","stressDetail":"延时单次触发器（2 游戏刻 ~ 30 分钟精确延迟）","image":"","pixelated":true,"materials":["黄铜板","红石火把","红石粉","石头"],"recipes":[],"description":"《机械动力》中的「延时单次触发器」：当输入端收到红石信号时，先等待设定的延迟时间（准星对准滚动滚轮可调 2 游戏刻至 30 分钟任意精确时长），然后再向输出端发射一次极短红石脉冲（无论输入信号持续多久都只触发一下）；单方块即可替代几十个原版中继器，常配合红石触点与序列齿轮箱实现到站延迟卸货后再启动返回。","createdAt":1700000107000,"updatedAt":1700000107000},
+    {"id":"item_andesite_alloy","jeiOrder":86,"name":"安山合金","registryId":"create:andesite_alloy","category":"基础材料","stressType":"none","stressDetail":"前期所有机械结构基石","image":"","pixelated":true,"materials":["安山岩","铁粒/锌粒"],"recipes":[],"description":"《机械动力》最核心的基础工业材料，用于制造安山机壳、传动杆、齿轮以及绝大多数早期机械组件（在工作盆中用动力搅拌器制作效率翻倍）。","createdAt":1700000014000,"updatedAt":1700000014000},
+    {"id":"item_zinc_ingot","jeiOrder":87,"name":"锌锭","registryId":"create:zinc_ingot","category":"基础材料","stressType":"none","stressDetail":"冶炼黄铜合金的关键金属","image":"","pixelated":true,"materials":["粗锌","粉碎锌矿石"],"recipes":[],"description":"由地下锌矿石冶炼而成的银蓝色金属锭，既可拆分为锌粒高效制造安山合金，也是与铜锭在加热工作盆中搅拌冶炼黄铜的必需原料。","createdAt":1700000062000,"updatedAt":1700000062000},
+    {"id":"item_zinc_nugget","jeiOrder":88,"name":"锌粒","registryId":"create:zinc_nugget","category":"基础材料","stressType":"none","stressDetail":"高效合成安山合金的基础金属粒","image":"","pixelated":true,"materials":["锌锭"],"recipes":[],"description":"由锌锭分解或粉碎矿物洗涤获得的小块金属粒，与安山岩搭配即可合成安山合金，也可用于制作电子元件与工业零件。","createdAt":1700000093000,"updatedAt":1700000093000},
+    {"id":"item_zinc_block","jeiOrder":89,"name":"锌块","registryId":"create:zinc_block","category":"基础材料","stressType":"none","stressDetail":"9 个锌锭压缩存储方块","image":"","pixelated":true,"materials":["锌锭"],"recipes":[],"description":"由 9 个锌锭合成的致密金属存储方块，用于高效存储大量锌金属资源或作为工业厂房装饰方块。","createdAt":1700000094000,"updatedAt":1700000094000},
+    {"id":"item_brass_ingot","jeiOrder":90,"name":"黄铜锭","registryId":"create:brass_ingot","category":"基础材料","stressType":"none","stressDetail":"中后期智能物流与精密机械核心合金","image":"","pixelated":true,"materials":["铜锭","锌锭"],"recipes":[],"description":"在烈焰人燃烧室加热的工作盆中由铜锭与锌锭搅拌冶炼而成，用于打造黄铜机壳、黄铜漏斗、机械臂以及各类高阶自动化组件。","createdAt":1700000063000,"updatedAt":1700000063000},
+    {"id":"item_andesite_casing","jeiOrder":91,"name":"安山机壳","registryId":"create:andesite_casing","category":"基础材料","stressType":"none","stressDetail":"手拿安山合金右键去皮原木制成","image":"","pixelated":true,"materials":["去皮原木","安山合金"],"recipes":[],"description":"前期机械设备的基础外壳框架（可直接用手持安山合金右键去皮原木原地制作），也可用于包裹传动杆和齿轮。","createdAt":1700000064000,"updatedAt":1700000064000},
+    {"id":"item_copper_casing","jeiOrder":92,"name":"铜机壳","registryId":"create:copper_casing","category":"基础材料","stressType":"none","stressDetail":"手拿铜锭右键去皮原木制成","image":"","pixelated":true,"materials":["去皮原木","铜锭"],"recipes":[],"description":"专用于流体处理设备的防水耐蚀机壳，用于制造软管滑轮、注液器、分液池以及包裹流体管道防止相邻管道自动连接。","createdAt":1700000065000,"updatedAt":1700000065000},
+    {"id":"item_brass_casing","jeiOrder":93,"name":"黄铜机壳","registryId":"create:brass_casing","category":"基础材料","stressType":"none","stressDetail":"手拿黄铜锭右键去皮原木制成","image":"","pixelated":true,"materials":["去皮原木","黄铜锭"],"recipes":[],"description":"智能自动化与精密控制机械的高级机壳，用于制造动力合成器、转速控制器、序列齿轮箱、智能溜槽与打包机。","createdAt":1700000066000,"updatedAt":1700000066000},
+    {"id":"item_railway_casing","jeiOrder":94,"name":"火车机壳","registryId":"create:railway_casing","category":"基础材料","stressType":"none","stressDetail":"手拿坚固板右键黄铜机壳制成","image":"","pixelated":true,"materials":["黄铜机壳","坚固板"],"recipes":[],"description":"用于建造铁路系统核心设施的高强度机壳，是制作列车站台、列车控制器、列车信号机与列车观察器的必备框架。","createdAt":1700000067000,"updatedAt":1700000067000},
+    {"id":"item_electron_tube","jeiOrder":95,"name":"电子管","registryId":"create:electron_tube","category":"基础材料","stressType":"none","stressDetail":"智能筛选与逻辑控制组件核心元件","image":"","pixelated":true,"materials":["磨制玫瑰石英","铁板"],"recipes":[],"description":"由磨制玫瑰石英与铁板制成的红色电子元件，几乎所有具备过滤、序列控制或智能逻辑功能的设备都离不开它。","createdAt":1700000068000,"updatedAt":1700000068000},
+    {"id":"item_precision_mechanism","jeiOrder":96,"name":"精密构件","registryId":"create:precision_mechanism","category":"基础材料","stressType":"none","stressDetail":"金板经序列组装（齿轮+铁粒）制成的核心齿轮组","image":"","pixelated":true,"materials":["金板","小齿轮","大齿轮","铁粒"],"recipes":[],"description":"通过五步序列组装工艺（依次压装小齿轮、大齿轮与铁粒）制成的复杂钟表级齿轮机构，用于制作转速控制器、机械臂与列车控制器。","createdAt":1700000069000,"updatedAt":1700000069000},
+    {"id":"item_propeller","jeiOrder":97,"name":"螺旋桨","registryId":"create:propeller","category":"基础材料","stressType":"none","stressDetail":"鼓风机与风帆动力学叶片组件","image":"","pixelated":true,"materials":["铁板","安山合金"],"recipes":[],"description":"由四片铁板与安山合金制成的金属风叶，是组装鼓风机的核心功能部件。","createdAt":1700000070000,"updatedAt":1700000070000},
+    {"id":"item_whisk","jeiOrder":98,"name":"搅拌器","registryId":"create:whisk","category":"基础材料","stressType":"none","stressDetail":"动力搅拌器专用金属搅拌笼","image":"","pixelated":true,"materials":["铁板","安山合金"],"recipes":[],"description":"多叶片金属搅拌笼，安装于机械结构底部构成动力搅拌器，深入工作盆中高效混合原料。","createdAt":1700000071000,"updatedAt":1700000071000},
+    {"id":"item_brass_hand","jeiOrder":99,"name":"黄铜手部零件","registryId":"create:brass_hand","category":"基础材料","stressType":"none","stressDetail":"机械手与加长机械臂的核心执行端","image":"","pixelated":true,"materials":["黄铜板","安山合金"],"recipes":[],"description":"仿生黄铜机械手掌，用于组装机械手执行方块交互，也是制作加长机械臂的关键零件。","createdAt":1700000072000,"updatedAt":1700000072000},
+    {"id":"item_sturdy_sheet","jeiOrder":100,"name":"坚固板","registryId":"create:sturdy_sheet","category":"基础材料","stressType":"none","stressDetail":"黑曜石粉注液熔岩并经两次动力辊压制成","image":"","pixelated":true,"materials":["黑曜石粉","熔岩"],"recipes":[],"description":"将粉碎黑曜石粉注液熔岩后经两次动力辊压机锻压而成的超硬板材，用于制造火车机壳等重型交通结构。","createdAt":1700000073000,"updatedAt":1700000073000},
+    {"id":"item_creative_motor","jeiOrder":101,"name":"创造马达","registryId":"create:creative_motor","category":"创造模式","stressType":"generator","stressDetail":"创造模式无限应力（最高 256 RPM）","image":"","pixelated":true,"materials":[],"recipes":[],"description":"专供创造模式与机械测试使用的终极动力源，可提供近乎无限的应力容量并随时调节输出转速与旋转方向，生存模式下无法合成。","createdAt":1700000101000,"updatedAt":1700000101000},
+    {"id":"item_creative_fluid_tank","jeiOrder":102,"name":"创造流体储罐","registryId":"create:creative_fluid_tank","category":"创造模式","stressType":"none","stressDetail":"创造模式无限流体供应容器","image":"","pixelated":true,"materials":[],"recipes":[],"description":"创造模式专用无限流体源容器，向其中注入任意流体桶后即可向外无限供应对应流体，生存模式下无法获取。","createdAt":1700000102000,"updatedAt":1700000102000}
+  ]
+  </script>
+
   <script>
+    const STORAGE_KEY = 'create_mod_compendium_items_v1';
+
     const CATEGORIES = [
-      { id: '全部', label: '全部物品', icon: 'fa-layer-group' },
-      { id: '动力源', label: '动力源', icon: 'fa-bolt' },
-      { id: '传动组件', label: '传动组件', icon: 'fa-gears' },
-      { id: '加工机械', label: '加工机械', icon: 'fa-industry' },
-      { id: '物流与存储', label: '物流与存储', icon: 'fa-boxes-stacked' },
-      { id: '流体与蒸汽', label: '流体与蒸汽', icon: 'fa-droplet' },
-      { id: '列车与动态结构', label: '列车与动态结构', icon: 'fa-train' },
-      { id: '基础材料', label: '基础材料', icon: 'fa-cubes' }
+      { id: 'all', label: '全部物品', icon: '📚' },
+      { id: '动力源', label: '动力源', icon: '⚡' },
+      { id: '传动组件', label: '传动组件', icon: '⚙️' },
+      { id: '加工机械', label: '加工机械', icon: '🏭' },
+      { id: '物流与存储', label: '物流与存储', icon: '📦' },
+      { id: '流体与蒸汽', label: '流体与蒸汽', icon: '💧' },
+      { id: '列车与动态结构', label: '列车与动态结构', icon: '🚆' },
+      { id: '装备与工具', label: '装备与工具', icon: '🧰' },
+      { id: '红石与逻辑', label: '红石与逻辑', icon: '🔴' },
+      { id: '基础材料', label: '基础材料', icon: '🧱' },
+      { id: '创造模式', label: '创造模式', icon: '✨' }
     ];
 
-    const BADGE_THEMES = [
-      { id: 'brass', name: '黄铜质感', bg: 'bg-amber-100', border: 'border-brass-500/50', text: 'text-amber-800' },
-      { id: 'andesite', name: '安山岩灰', bg: 'bg-zinc-200/80', border: 'border-zinc-400/60', text: 'text-zinc-700' },
-      { id: 'copper', name: '红铜流体', bg: 'bg-orange-100', border: 'border-copper-400/50', text: 'text-copper-700' },
-      { id: 'ponder', name: '蓝图思索', bg: 'bg-sky-100', border: 'border-sky-400/50', text: 'text-sky-700' },
-      { id: 'emerald', name: '高能产能', bg: 'bg-emerald-100', border: 'border-emerald-400/50', text: 'text-emerald-700' }
-    ];
+    const CATEGORY_ORDER = {
+      '动力源': 1,
+      '传动组件': 2,
+      '加工机械': 3,
+      '物流与存储': 4,
+      '流体与蒸汽': 5,
+      '列车与动态结构': 6,
+      '装备与工具': 7,
+      '红石与逻辑': 8,
+      '基础材料': 9,
+      '创造模式': 10
+    };
 
-    const DEFAULT_ITEMS = [
-      {
-        id: 'create_cogwheel',
-        name: '小齿轮',
-        englishId: 'create:cogwheel',
-        category: '传动组件',
-        stressType: 'none',
-        stressValue: 0,
-        badgeEmoji: '⚙️',
-        badgeTheme: 'brass',
-        imageUrl: '',
-        recipeImages: [],
-        description: '《机械动力》中最基础的旋转动力传递组件，可与相邻的同向或垂直小齿轮啮合传动，也能与大齿轮配合实现 2 倍加速或减速变速。',
-        createdAt: 1700000002000,
-        updatedAt: 1700000002000
-      },
-      {
-        id: 'create_andesite_alloy',
-        name: '安山合金',
-        englishId: 'create:andesite_alloy',
-        category: '基础材料',
-        stressType: 'none',
-        stressValue: 0,
-        badgeEmoji: '🧱',
-        badgeTheme: 'andesite',
-        imageUrl: '',
-        recipeImages: [],
-        description: '《机械动力》中最核心的基础工业材料，用于制造安山机壳、传动杆、齿轮以及绝大多数早期机械组件。',
-        createdAt: 1700000001000,
-        updatedAt: 1700000001000
-      }
-    ];
+    const JEI_ASSOC_SORT_KEY = {
+      'create:hand_crank': 'a_hand_01',
+      'create:water_wheel': 'w_water_01',
+      'create:large_water_wheel': 'w_water_02',
+      'create:windmill_bearing': 'w_wind_01',
+      'create:sail_frame': 'w_wind_02',
+      'create:white_sail': 'w_wind_03',
+      'create:steam_engine': 's_steam_01',
+
+      'create:adjustable_chain_gearshift': 'a_chain_02',
+      'create:belt_connector': 'b_belt_01',
+      'create:clutch': 'c_clutch_01',
+      'create:cogwheel': 'c_cog_01',
+      'create:large_cogwheel': 'c_cog_02',
+      'create:encased_chain_drive': 'e_chain_01',
+      'create:gearbox': 'g_gear_01',
+      'create:gearshift': 'g_gear_02',
+      'create:rotation_speed_controller': 'r_speed_01',
+      'create:sequenced_gearshift': 's_seq_01',
+      'create:shaft': 's_shaft_01',
+      'create:speedometer': 's_meter_01',
+      'create:stressometer': 's_meter_02',
+
+      'create:basin': 'b_basin_01',
+      'create:blaze_burner': 'b_blaze_01',
+      'create:crushing_wheel': 'c_crush_01',
+      'create:deployer': 'd_dep_01',
+      'create:encased_fan': 'e_fan_01',
+      'create:mechanical_crafter': 'm_craft_01',
+      'create:mechanical_drill': 'm_drill_01',
+      'create:mechanical_harvester': 'm_harv_01',
+      'create:mechanical_mixer': 'm_mix_01',
+      'create:mechanical_plough': 'm_plough_01',
+      'create:mechanical_press': 'm_press_01',
+      'create:mechanical_saw': 'm_saw_01',
+      'create:millstone': 'm_mill_01',
+
+      'create:andesite_funnel': 'a_funnel_01',
+      'create:brass_funnel': 'a_funnel_02',
+      'create:andesite_tunnel': 'a_tunnel_01',
+      'create:brass_tunnel': 'a_tunnel_02',
+      'create:chute': 'c_chute_01',
+      'create:smart_chute': 'c_chute_02',
+      'create:depot': 'd_depot_01',
+      'create:weighted_ejector': 'd_depot_02',
+      'create:item_vault': 'i_vault_01',
+      'create:mechanical_arm': 'm_arm_01',
+      'create:package_frogport': 'p_pack_01',
+      'create:packager': 'p_pack_02',
+      'create:repackager': 'p_pack_03',
+
+      'create:copper_valve_handle': 'c_valve_02',
+      'create:fluid_pipe': 'f_pipe_01',
+      'create:fluid_tank': 'f_tank_01',
+      'create:fluid_valve': 'f_valve_01',
+      'create:hose_pulley': 'h_hose_01',
+      'create:item_drain': 'i_drain_01',
+      'create:mechanical_pump': 'm_pump_01',
+      'create:spout': 's_spout_01',
+
+      'create:cart_assembler': 'c_cart_01',
+      'create:controls': 'c_ctrl_01',
+      'create:elevator_pulley': 'e_elev_01',
+      'create:redstone_contact': 'e_elev_02',
+      'create:gantry_carriage': 'g_gantry_01',
+      'create:gantry_shaft': 'g_gantry_02',
+      'create:mechanical_bearing': 'm_bear_01',
+      'create:mechanical_piston': 'm_pist_01',
+      'create:portable_storage_interface': 'p_port_01',
+      'create:rope_pulley': 'r_rope_01',
+      'create:track_station': 't_stat_01',
+
+      'create:cardboard_helmet': 'c_card_01',
+      'create:cardboard_chestplate': 'c_card_02',
+      'create:cardboard_leggings': 'c_card_03',
+      'create:cardboard_boots': 'c_card_04',
+      'create:clipboard': 'c_clip_01',
+      'create:copper_backtank': 'c_dive_01',
+      'create:diving_helmet': 'c_dive_02',
+      'create:diving_boots': 'c_dive_03',
+      'create:netherite_backtank': 'c_dive_04',
+      'create:netherite_diving_helmet': 'c_dive_05',
+      'create:netherite_diving_boots': 'c_dive_06',
+      'create:extendo_grip': 'e_ext_01',
+      'create:goggles': 'g_gog_01',
+      'create:potato_cannon': 'p_pot_01',
+      'create:sand_paper': 's_sand_01',
+      'create:super_glue': 's_glue_01',
+      'create:wand_of_symmetry': 'w_wand_01',
+      'create:wrench': 'w_wrench_01',
+
+      'create:pulse_timer': 'p_pulse_01',
+      'create:pulse_repeater': 'p_pulse_02',
+
+      'create:andesite_alloy': 'a_and_01',
+      'create:andesite_casing': 'a_and_02',
+      'create:brass_ingot': 'b_brass_01',
+      'create:brass_casing': 'b_brass_02',
+      'create:brass_hand': 'b_brass_03',
+      'create:copper_casing': 'c_cop_01',
+      'create:electron_tube': 'e_elec_01',
+      'create:precision_mechanism': 'p_prec_01',
+      'create:propeller': 'p_prop_01',
+      'create:railway_casing': 'r_rail_01',
+      'create:sturdy_sheet': 's_sturdy_01',
+      'create:whisk': 'w_whisk_01',
+      'create:zinc_ingot': 'z_zinc_01',
+      'create:zinc_nugget': 'z_zinc_02',
+      'create:zinc_block': 'z_zinc_03',
+
+      'create:creative_motor': 'c_crea_01',
+      'create:creative_fluid_tank': 'c_crea_02'
+    };
 
     let items = [];
-    let activeCategory = '全部';
+    let activeCategory = 'all';
     let searchQuery = '';
-    let stressFilter = 'all';
-    let sortBy = 'newest';
-
-    // 合成配方多图循环轮播控制状态
-    let recipeCarouselIndex = 0;
-    let recipeCarouselTimer = null;
-    let isRecipeCarouselPlaying = true;
-    let currentDetailItemId = null;
-
-    // =========================================================================
-    // INITIALIZATION
-    // =========================================================================
-    document.addEventListener('DOMContentLoaded', async () => {
-      await loadFromStorage();
-      initCategoryTabs();
-      bindEvents();
-      renderApp();
-    });
-
-    // =========================================================================
-    // CATEGORY TABS
-    // =========================================================================
-    function initCategoryTabs() {
-      const container = document.getElementById('categoryTabs');
-      container.innerHTML = CATEGORIES.map(cat => `
-        <button 
-          data-category="${cat.id}"
-          onclick="selectCategory('${cat.id}')"
-          class="category-tab shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition ${
-            activeCategory === cat.id
-              ? 'bg-brass-500 text-white border-brass-600 font-bold shadow-sm'
-              : 'bg-white text-zinc-700 border-zinc-300 hover:border-brass-500 hover:text-amber-900 shadow-2xs'
-          }"
-        >
-          <i class="fa-solid ${cat.icon} text-xs"></i>
-          <span>${cat.label}</span>
-        </button>
-      `).join('');
-    }
-
-    function selectCategory(categoryId) {
-      activeCategory = categoryId;
-      initCategoryTabs();
-      renderApp();
-    }
-
-    function resetFilters() {
-      activeCategory = '全部';
-      searchQuery = '';
-      stressFilter = 'all';
-      sortBy = 'newest';
-      document.getElementById('searchInput').value = '';
-      document.getElementById('clearSearchBtn').classList.add('hidden');
-      document.getElementById('stressFilter').value = 'all';
-      document.getElementById('sortSelect').value = 'newest';
-      initCategoryTabs();
-      renderApp();
-    }
-
-    // =========================================================================
-    // MAIN RENDER PIPELINE
-    // =========================================================================
-    function renderApp() {
-      const countBadge = document.getElementById('itemCountBadge');
-      const emptyState = document.getElementById('emptyState');
-      const noResultsState = document.getElementById('noResultsState');
-      const itemsGrid = document.getElementById('itemsGrid');
-      const controlsSection = document.getElementById('controlsSection');
-
-      countBadge.textContent = `${items.length} 项`;
-
-      if (items.length === 0) {
-        emptyState.classList.remove('hidden');
-        emptyState.classList.add('flex');
-        noResultsState.classList.add('hidden');
-        noResultsState.classList.remove('flex');
-        itemsGrid.innerHTML = '';
-        controlsSection.classList.add('opacity-60');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-      emptyState.classList.remove('flex');
-      controlsSection.classList.remove('opacity-60');
-
-      const q = searchQuery.trim().toLowerCase();
-      let filtered = items.filter(item => {
-        if (activeCategory !== '全部' && item.category !== activeCategory) return false;
-        if (stressFilter !== 'all' && item.stressType !== stressFilter) return false;
-        if (q) {
-          const hay = [
-            item.name,
-            item.englishId,
-            item.category,
-            item.description
-          ].filter(Boolean).join(' ').toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      filtered.sort((a, b) => {
-        if (sortBy === 'name') {
-          return (a.name || '').localeCompare(b.name || '', 'zh-CN');
-        } else if (sortBy === 'stressHigh') {
-          return (Number(b.stressValue) || 0) - (Number(a.stressValue) || 0);
-        } else {
-          return (b.createdAt || 0) - (a.createdAt || 0);
-        }
-      });
-
-      if (filtered.length === 0) {
-        noResultsState.classList.remove('hidden');
-        noResultsState.classList.add('flex');
-        itemsGrid.innerHTML = '';
-        return;
-      }
-
-      noResultsState.classList.add('hidden');
-      noResultsState.classList.remove('flex');
-      itemsGrid.innerHTML = filtered.map(item => renderItemCard(item)).join('');
-    }
-
-    function renderItemCard(item) {
-      const theme = BADGE_THEMES.find(t => t.id === item.badgeTheme) || BADGE_THEMES[0];
-      const mainImg = item.imageUrl || (Array.isArray(item.images) && item.images[0]) || '';
-
-      const imageSlotHtml = mainImg
-        ? `
-          <div class="relative w-full h-36 bg-stone-100/90 border-b border-zinc-200 flex items-center justify-center p-4 overflow-hidden">
-            <img src="${escapeHtml(mainImg)}" alt="${escapeHtml(item.name)}" class="w-24 h-24 object-contain pixelated group-hover:scale-105 transition-transform duration-200" />
-            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 text-[11px] font-medium rounded-md bg-white/95 text-zinc-700 border border-zinc-300 shadow-2xs">
-              ${escapeHtml(item.category)}
-            </span>
-          </div>
-        `
-        : `
-          <div class="relative w-full h-36 bg-stone-100/70 border-b border-dashed border-zinc-300 flex flex-col items-center justify-center p-4">
-            <div class="w-12 h-12 rounded-xl ${theme.bg} ${theme.text} border ${theme.border} flex items-center justify-center text-2xl mb-1.5">
-              ${escapeHtml(item.badgeEmoji || '⚙️')}
-            </div>
-            <span class="text-[11px] font-mono text-zinc-400">图片待添加</span>
-            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 text-[11px] font-medium rounded-md bg-white/95 text-zinc-700 border border-zinc-300 shadow-2xs">
-              ${escapeHtml(item.category)}
-            </span>
-          </div>
-        `;
-
-      return `
-        <article onclick="openDetailPage('${item.id}')" class="brass-card group bg-white rounded-2xl overflow-hidden flex flex-col cursor-pointer relative">
-          ${imageSlotHtml}
-          <div class="p-4 flex-1 flex flex-col">
-            <div class="mb-2.5 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-100/90 via-amber-50 to-transparent border-l-4 border-brass-500">
-              <h3 class="text-base sm:text-lg font-extrabold tracking-wide text-amber-900 group-hover:text-brass-600 transition truncate">
-                ${escapeHtml(item.name)}
-              </h3>
-            </div>
-            <p class="text-xs sm:text-sm text-zinc-600 line-clamp-3 leading-relaxed">
-              ${item.description ? escapeHtml(item.description) : '<span class="text-zinc-400 italic">暂无文字介绍</span>'}
-            </p>
-          </div>
-        </article>
-      `;
-    }
-
-    // =========================================================================
-    // FULL PAGE ITEM DETAIL VIEW (唯一物品主图 + 多图循环播放合成方式)
-    // =========================================================================
-    function stopRecipeCarousel() {
-      if (recipeCarouselTimer) {
-        clearInterval(recipeCarouselTimer);
-        recipeCarouselTimer = null;
-      }
-    }
-
-    function startRecipeCarousel(totalCount) {
-      stopRecipeCarousel();
-      if (totalCount <= 1 || !isRecipeCarouselPlaying) return;
-      recipeCarouselTimer = setInterval(() => {
-        stepRecipeCarousel(1);
-      }, 2800);
-    }
-
-    function stepRecipeCarousel(delta) {
-      if (!currentDetailItemId) return;
-      const item = items.find(i => i.id === currentDetailItemId);
-      if (!item) return;
-      const recipeImgs = Array.isArray(item.recipeImages) ? item.recipeImages : (item.recipeImageUrl ? [item.recipeImageUrl] : []);
-      if (recipeImgs.length <= 1) return;
-      recipeCarouselIndex = (recipeCarouselIndex + delta + recipeImgs.length) % recipeImgs.length;
-      updateRecipeCarouselSlide(recipeImgs);
-    }
-
-    function jumpRecipeCarousel(targetIdx) {
-      if (!currentDetailItemId) return;
-      const item = items.find(i => i.id === currentDetailItemId);
-      if (!item) return;
-      const recipeImgs = Array.isArray(item.recipeImages) ? item.recipeImages : (item.recipeImageUrl ? [item.recipeImageUrl] : []);
-      if (targetIdx < 0 || targetIdx >= recipeImgs.length) return;
-      recipeCarouselIndex = targetIdx;
-      updateRecipeCarouselSlide(recipeImgs);
-      startRecipeCarousel(recipeImgs.length);
-    }
-
-    function toggleRecipeCarouselPlay() {
-      isRecipeCarouselPlaying = !isRecipeCarouselPlaying;
-      const btn = document.getElementById('recipePlayToggleBtn');
-      if (btn) {
-        btn.innerHTML = isRecipeCarouselPlaying
-          ? '<i class="fa-solid fa-pause"></i><span>自动轮播中</span>'
-          : '<i class="fa-solid fa-play"></i><span>已暂停轮播</span>';
-      }
-      const item = items.find(i => i.id === currentDetailItemId);
-      const recipeImgs = item && Array.isArray(item.recipeImages) ? item.recipeImages : [];
-      if (isRecipeCarouselPlaying) {
-        startRecipeCarousel(recipeImgs.length);
-      } else {
-        stopRecipeCarousel();
-      }
-    }
-
-    function updateRecipeCarouselSlide(recipeImgs) {
-      const imgEl = document.getElementById('recipeCarouselImg');
-      const counterEl = document.getElementById('recipeCarouselCounter');
-      const dotsContainer = document.getElementById('recipeCarouselDots');
-      if (imgEl && recipeImgs[recipeCarouselIndex]) {
-        imgEl.src = recipeImgs[recipeCarouselIndex];
-      }
-      if (counterEl) {
-        counterEl.textContent = `配方 ${recipeCarouselIndex + 1} / ${recipeImgs.length}`;
-      }
-      if (dotsContainer) {
-        Array.from(dotsContainer.children).forEach((dot, idx) => {
-          dot.className = idx === recipeCarouselIndex
-            ? 'w-6 h-2 rounded-full bg-brass-500 transition-all'
-            : 'w-2 h-2 rounded-full bg-zinc-300 hover:bg-brass-400 transition-all';
-        });
-      }
-    }
-
-    function openDetailPage(itemId) {
-      const item = items.find(i => i.id === itemId);
-      if (!item) return;
-
-      currentDetailItemId = itemId;
-      stopRecipeCarousel();
-
-      // 物品原图仅保留唯一一张
-      const singleImg = item.imageUrl || (Array.isArray(item.images) && item.images[0]) || '';
-      const recipeImgs = Array.isArray(item.recipeImages) ? item.recipeImages : (item.recipeImageUrl ? [item.recipeImageUrl] : []);
-      recipeCarouselIndex = 0;
-      isRecipeCarouselPlaying = true;
-
-      const homeView = document.getElementById('homeView');
-      const detailPageView = document.getElementById('detailPageView');
-      const container = document.getElementById('detailPageContent');
-      const theme = BADGE_THEMES.find(t => t.id === item.badgeTheme) || BADGE_THEMES[0];
-
-      // 右半边：严格单张物品原图
-      const rightImageDisplay = singleImg
-        ? `
-          <label title="点击更换物品原图（仅支持单张）" class="group relative cursor-pointer w-full aspect-square max-w-[280px] mx-auto rounded-2xl bg-stone-100 border-2 border-brass-500/40 hover:border-brass-500 p-6 flex items-center justify-center shadow-md overflow-hidden transition">
-            <img src="${escapeHtml(singleImg)}" alt="${escapeHtml(item.name)}" class="w-full h-full object-contain pixelated" />
-            <div class="absolute inset-0 bg-zinc-900/55 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-xs text-white font-medium gap-1.5">
-              <i class="fa-solid fa-camera text-lg text-brass-300"></i>
-              <span>点击更换唯一原图</span>
-            </div>
-            <input type="file" accept="image/*" class="hidden" onchange="handleSingleMainImageUpload(event, '${item.id}')" />
-          </label>
-        `
-        : `
-          <label title="点击上传物品原图（仅支持单张）" class="cursor-pointer w-full aspect-square max-w-[280px] mx-auto rounded-2xl bg-stone-100/80 border-2 border-dashed border-brass-500/50 hover:border-brass-600 hover:bg-amber-50/60 p-6 flex flex-col items-center justify-center text-center shadow-inner transition">
-            <div class="w-20 h-20 rounded-2xl ${theme.bg} ${theme.text} border ${theme.border} flex items-center justify-center text-4xl mb-3">
-              ${escapeHtml(item.badgeEmoji || '⚙️')}
-            </div>
-            <span class="text-sm font-semibold text-amber-900">点击上传原图</span>
-            <span class="text-xs text-zinc-500 mt-1">每个方块/物品仅限 1 张主图</span>
-            <input type="file" accept="image/*" class="hidden" onchange="handleSingleMainImageUpload(event, '${item.id}')" />
-          </label>
-        `;
-
-      // 下方合成方式：多张合成表循环轮播播放器
-      const recipeImageDisplay = recipeImgs.length > 0
-        ? `
-          <div class="space-y-4">
-            <div class="relative rounded-2xl bg-stone-100 border border-brass-500/35 p-4 sm:p-6 flex items-center justify-center min-h-[260px] overflow-hidden shadow-inner">
-              <img id="recipeCarouselImg" src="${escapeHtml(recipeImgs[0])}" alt="${escapeHtml(item.name)} 合成方式" class="max-w-full max-h-[380px] object-contain rounded-lg pixelated transition-all duration-300" />
-
-              <span id="recipeCarouselCounter" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 border border-zinc-300 text-xs font-mono font-semibold text-amber-900 shadow-2xs">
-                配方 1 / ${recipeImgs.length}
-              </span>
-
-              <div class="absolute top-3 right-3 flex items-center gap-2">
-                ${recipeImgs.length > 1 ? `
-                  <button type="button" id="recipePlayToggleBtn" onclick="toggleRecipeCarouselPlay()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/95 hover:bg-amber-50 text-amber-900 border border-brass-500/40 text-xs font-medium shadow-2xs transition">
-                    <i class="fa-solid fa-pause"></i><span>自动轮播中</span>
-                  </button>
-                ` : ''}
-                <button type="button" onclick="removeItemImage('${item.id}', 'recipeImages', recipeCarouselIndex)" title="删除当前这张合成图" class="w-8 h-8 rounded-lg bg-white/95 hover:bg-red-50 text-red-600 border border-red-300 shadow-2xs flex items-center justify-center text-xs transition">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
-
-              ${recipeImgs.length > 1 ? `
-                <button type="button" onclick="stepRecipeCarousel(-1); startRecipeCarousel(${recipeImgs.length});" title="上一张配方" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 hover:bg-amber-50 text-amber-900 border border-brass-500/40 shadow-md flex items-center justify-center transition">
-                  <i class="fa-solid fa-chevron-left"></i>
-                </button>
-                <button type="button" onclick="stepRecipeCarousel(1); startRecipeCarousel(${recipeImgs.length});" title="下一张配方" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 hover:bg-amber-50 text-amber-900 border border-brass-500/40 shadow-md flex items-center justify-center transition">
-                  <i class="fa-solid fa-chevron-right"></i>
-                </button>
-              ` : ''}
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div id="recipeCarouselDots" class="flex items-center gap-1.5">
-                ${recipeImgs.map((_, idx) => `
-                  <button type="button" onclick="jumpRecipeCarousel(${idx})" class="${idx === 0 ? 'w-6 h-2 rounded-full bg-brass-500' : 'w-2 h-2 rounded-full bg-zinc-300 hover:bg-brass-400'} transition-all" title="查看第 ${idx + 1} 种合成方式"></button>
-                `).join('')}
-              </div>
-
-              <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-dashed border-brass-500/60 hover:border-brass-600 text-xs sm:text-sm font-medium transition">
-                <i class="fa-solid fa-plus"></i>
-                <span>继续添加更多合成方式图片</span>
-                <input type="file" accept="image/*" multiple class="hidden" onchange="handleMultiImageUpload(event, '${item.id}', 'recipeImages')" />
-              </label>
-            </div>
-          </div>
-        `
-        : `
-          <label title="点击批量上传合成方式图片" class="cursor-pointer w-full py-12 px-6 rounded-xl bg-stone-100/80 border-2 border-dashed border-zinc-300 hover:border-brass-500 hover:bg-amber-50/50 flex flex-col items-center justify-center text-center transition">
-            <div class="w-14 h-14 rounded-xl bg-white border border-zinc-200 shadow-2xs flex items-center justify-center text-brass-600 text-2xl mb-3">
-              <i class="fa-solid fa-cloud-arrow-up"></i>
-            </div>
-            <span class="text-sm font-semibold text-amber-900">点击批量上传合成方式图片</span>
-            <span class="text-xs text-zinc-500 mt-1">支持同时添加多种合成配方图，添加后将自动循环轮播展示</span>
-            <input type="file" accept="image/*" multiple class="hidden" onchange="handleMultiImageUpload(event, '${item.id}', 'recipeImages')" />
-          </label>
-        `;
-
-      const hasStress = (item.stressType === 'generator' || item.stressType === 'consumer') && Number(item.stressValue) > 0;
-      const isGen = item.stressType === 'generator';
-      const defaultRpm = 32;
-      const initialTotalSu = hasStress ? (Number(item.stressValue) * defaultRpm) : 0;
-
-      container.innerHTML = `
-        <section class="p-6 sm:p-8 rounded-2xl bg-white border border-brass-500/35 shadow-md">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            <div class="md:col-span-7 space-y-4">
-              <div class="flex items-center gap-2.5 flex-wrap">
-                <span class="px-3 py-1 text-xs font-semibold rounded-lg bg-amber-100 text-amber-900 border border-brass-500/40">
-                  ${escapeHtml(item.category)}
-                </span>
-                ${item.englishId ? `<span class="text-xs font-mono text-zinc-500">${escapeHtml(item.englishId)}</span>` : ''}
-              </div>
-
-              <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-amber-950">
-                ${escapeHtml(item.name)}
-              </h2>
-
-              <p class="text-base sm:text-lg text-zinc-700 leading-relaxed whitespace-pre-line pt-2">
-                ${item.description ? escapeHtml(item.description) : '<span class="text-zinc-400 italic">暂无物品简介。</span>'}
-              </p>
-            </div>
-
-            <div class="md:col-span-5 flex items-center justify-center">
-              ${rightImageDisplay}
-            </div>
-          </div>
-        </section>
-
-        <section class="p-6 sm:p-8 rounded-2xl bg-white border border-zinc-200 shadow-md space-y-4">
-          <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
-            <h3 class="text-lg font-bold tracking-wider text-amber-900 flex items-center gap-2.5">
-              <i class="fa-solid fa-hammer text-brass-600"></i>
-              <span>合成方式</span>
-            </h3>
-            <span class="text-xs font-mono text-zinc-500">共 ${recipeImgs.length} 种配方 · 循环轮播</span>
-          </div>
-          ${recipeImageDisplay}
-        </section>
-
-        ${hasStress ? `
-          <section class="p-6 rounded-2xl ponder-blueprint border border-sky-300 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-semibold uppercase tracking-wider text-sky-800">
-                <i class="fa-solid fa-gauge-high mr-1.5"></i> 动力学应力参数 (Stress Impact)
-              </span>
-              <span class="font-mono text-sm font-bold ${isGen ? 'text-emerald-700' : 'text-copper-600'}">
-                ${isGen ? '产能系数' : '耗能系数'}: ${item.stressValue}x RPM
-              </span>
-            </div>
-
-            <div class="pt-3 border-t border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-2 flex-wrap">
-                <label for="ponderRpmInput" class="text-xs text-zinc-700 font-medium">模拟转速 (RPM):</label>
-                <input 
-                  type="number" 
-                  id="ponderRpmInput" 
-                  value="${defaultRpm}" 
-                  min="1" 
-                  max="256"
-                  oninput="recalculatePonderSu(${item.stressValue}, '${item.stressType}')"
-                  class="w-24 px-2.5 py-1.5 bg-white border border-sky-300 rounded-lg text-sm font-mono text-zinc-900 focus:outline-none"
-                />
-                <div class="flex gap-1">
-                  ${[16, 32, 64, 128, 256].map(rpm => `
-                    <button type="button" onclick="setPonderRpm(${rpm}, ${item.stressValue}, '${item.stressType}')" class="px-2 py-1 text-xs font-mono rounded bg-white hover:bg-sky-100 text-sky-900 border border-sky-200 transition">
-                      ${rpm}
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-              <div class="text-right">
-                <span class="text-xs text-zinc-500 block">${isGen ? '总计提供应力容量' : '总计消耗应力'}</span>
-                <span id="ponderCalculatedSu" class="text-xl font-mono font-bold ${isGen ? 'text-emerald-700' : 'text-copper-600'}">
-                  ${isGen ? '+' : '-'}${initialTotalSu.toLocaleString()} SU
-                </span>
-              </div>
-            </div>
-          </section>
-        ` : ''}
-      `;
-
-      homeView.classList.add('hidden');
-      detailPageView.classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      startRecipeCarousel(recipeImgs.length);
-    }
-
-    function setPonderRpm(rpm, factor, type) {
-      const input = document.getElementById('ponderRpmInput');
-      if (input) {
-        input.value = rpm;
-        recalculatePonderSu(factor, type);
-      }
-    }
-
-    function recalculatePonderSu(factor, type) {
-      const rpm = Number(document.getElementById('ponderRpmInput').value) || 0;
-      const total = Math.round(rpm * Number(factor));
-      const output = document.getElementById('ponderCalculatedSu');
-      if (output) {
-        const prefix = type === 'generator' ? '+' : '-';
-        output.textContent = `${prefix}${total.toLocaleString()} SU`;
-      }
-    }
-
-    function closeDetailPage() {
-      stopRecipeCarousel();
-      currentDetailItemId = null;
-      const homeView = document.getElementById('homeView');
-      const detailPageView = document.getElementById('detailPageView');
-      detailPageView.classList.add('hidden');
-      homeView.classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function handleSingleMainImageUpload(event, itemId) {
-      const file = event.target.files[0];
-      if (!file) return;
-      compressImageFile(file, 512, 0.9, async (compressedDataUrl) => {
-        const idx = items.findIndex(i => i.id === itemId);
-        if (idx === -1) return;
-        items[idx].imageUrl = compressedDataUrl;
-        items[idx].images = [compressedDataUrl];
-        items[idx].updatedAt = Date.now();
-        await saveAllToDB();
-        renderApp();
-        openDetailPage(itemId);
-        showToast('物品唯一主图已保存！记得点顶部「保存独立 HTML」备份', 'success');
-      });
-    }
-
-    function handleMultiImageUpload(event, itemId, arrayField) {
-      const files = Array.from(event.target.files || []);
-      if (files.length === 0) return;
-
-      const idx = items.findIndex(i => i.id === itemId);
-      if (idx === -1) return;
-
-      Promise.all(files.map(file => new Promise((resolve) => {
-        compressImageFile(file, 960, 0.85, (dataUrl) => resolve(dataUrl));
-      }))).then(async (results) => {
-        const validDataUrls = results.filter(Boolean);
-        if (validDataUrls.length === 0) return;
-
-        if (!Array.isArray(items[idx][arrayField])) {
-          items[idx][arrayField] = [];
-        }
-        items[idx][arrayField].push(...validDataUrls);
-        items[idx].updatedAt = Date.now();
-
-        await saveAllToDB();
-        renderApp();
-        openDetailPage(itemId);
-        showToast(`已添加 ${validDataUrls.length} 张配方图！记得点顶部「保存独立 HTML」备份`, 'success');
-      });
-    }
-
-    // 智能图片压缩：保留清晰度的同时大幅缩小体积，防止导出 HTML 时超出内存限制
-    function compressImageFile(file, maxDim, quality, callback) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(img, 0, 0, w, h);
-          const outputType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-          callback(canvas.toDataURL(outputType, quality));
-        };
-        img.onerror = () => callback(e.target.result);
-        img.src = e.target.result;
-      };
-      reader.onerror = () => callback(null);
-      reader.readAsDataURL(file);
-    }
-
-    async function removeItemImage(itemId, arrayField, imgIndex) {
-      const idx = items.findIndex(i => i.id === itemId);
-      if (idx === -1 || !Array.isArray(items[idx][arrayField])) return;
-      items[idx][arrayField].splice(imgIndex, 1);
-      items[idx].updatedAt = Date.now();
-      await saveAllToDB();
-      renderApp();
-      openDetailPage(itemId);
-      showToast('已移除该配方图', 'info');
-    }
-
-    // =========================================================================
-    // EVENT LISTENERS
-    // =========================================================================
-    function bindEvents() {
-      const searchInput = document.getElementById('searchInput');
-      const clearSearchBtn = document.getElementById('clearSearchBtn');
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
-        renderApp();
-      });
-
-      clearSearchBtn.addEventListener('click', () => {
-        searchInput.value = '';
-        searchQuery = '';
-        clearSearchBtn.classList.add('hidden');
-        renderApp();
-      });
-
-      document.getElementById('stressFilter').addEventListener('change', (e) => {
-        stressFilter = e.target.value;
-        renderApp();
-      });
-
-      document.getElementById('sortSelect').addEventListener('change', (e) => {
-        sortBy = e.target.value;
-        renderApp();
-      });
-
-      function buildStandaloneHtmlString() {
-        const serializedItems = JSON.stringify(items, null, 2);
-        let fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        fullHtml = fullHtml.replace(
-          /const DEFAULT_ITEMS = \[[\s\S]*?\n    \];/,
-          `const DEFAULT_ITEMS = ${serializedItems};`
-        );
-        return fullHtml;
-      }
-
-      document.getElementById('exportHtmlBtn').addEventListener('click', () => {
-        const fullHtml = buildStandaloneHtmlString();
-        // 1. 尝试直接触发文件下载
-        try {
-          const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          const dateStr = new Date().toISOString().slice(0, 10);
-          a.href = url;
-          a.download = `MC机械动力物品图鉴-${dateStr}.html`;
-          a.click();
-          URL.revokeObjectURL(url);
-        } catch (err) {
-          console.warn('Direct download blocked in sandbox:', err);
-        }
-        // 2. 同时弹出独立源码导出框，确保 iPad/手机端沙盒预览也能 100% 复制带图源码
-        const modal = document.getElementById('htmlExportModal');
-        const textarea = document.getElementById('exportedHtmlTextarea');
-        textarea.value = fullHtml;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      });
-
-      document.getElementById('exportJsonBtn').addEventListener('click', () => {
-        if (items.length === 0) {
-          showToast('当前图鉴为空，无需导出', 'info');
-          return;
-        }
-        const dataStr = JSON.stringify(items, null, 2);
-        const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const dateStr = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `create-mod-compendium-${dateStr}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast(`已导出 ${items.length} 条图鉴数据`, 'success');
-      });
-
-      document.getElementById('importJsonInput').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async (ev) => {
-          try {
-            const imported = JSON.parse(ev.target.result);
-            if (!Array.isArray(imported)) {
-              throw new Error('JSON 格式不正确，根节点必须是数组');
-            }
-            const validItems = imported.filter(obj => obj && typeof obj.name === 'string');
-            if (validItems.length === 0) {
-              showToast('文件中未发现有效的物品条目', 'error');
-              return;
-            }
-            let updatedCount = 0;
-            validItems.forEach(entry => {
-              const existingIndex = items.findIndex(i => i.id === entry.id || i.name === entry.name);
-              if (existingIndex !== -1) {
-                items[existingIndex] = { ...items[existingIndex], ...entry };
-              } else {
-                if (!entry.id) {
-                  entry.id = 'create_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-                }
-                items.unshift(entry);
-              }
-              updatedCount++;
-            });
-            await saveAllToDB();
-            renderApp();
-            showToast(`已成功同步恢复 ${updatedCount} 个物品及图片！`, 'success');
-          } catch (err) {
-            console.error(err);
-            showToast('导入失败：' + err.message, 'error');
-          }
-          e.target.value = '';
-        };
-        reader.readAsText(file);
-      });
-
-      document.getElementById('clearAllBtn').addEventListener('click', () => {
-        if (items.length === 0) return;
-        openConfirmDialog(
-          '清空全部图鉴数据',
-          `确定要清空当前的 ${items.length} 个机械动力物品及图片吗？此操作无法撤销。`,
-          async () => {
-            items = [];
-            await saveAllToDB();
-            renderApp();
-            showToast('图鉴已全部清空', 'info');
-          }
-        );
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          const detailPageView = document.getElementById('detailPageView');
-          if (!detailPageView.classList.contains('hidden')) {
-            closeDetailPage();
-          }
-        }
-      });
-    }
-
-    // =========================================================================
-    // INDEXEDDB 大容量永久本地存储
-    // =========================================================================
-    const DB_NAME = 'CreateModCompendiumDB';
-    const DB_STORE = 'itemsStore';
-
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const request = indexedDB.open(DB_NAME, 1);
-        request.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(DB_STORE)) {
-            db.createObjectStore(DB_STORE, { keyPath: 'id' });
-          }
-        };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
-    }
-
-    async function loadFromDB() {
+    let stressFilterValue = 'all';
+    let sortMode = 'jei';
+    let currentDetailId = null;
+    let activeRecipeIdx = 0;
+    let recipeAutoTimer = null;
+    let modalTempImage = '';
+
+    function getEmbeddedItems() {
       try {
-        const db = await openDB();
-        return new Promise((resolve) => {
-          const tx = db.transaction(DB_STORE, 'readonly');
-          const store = tx.objectStore(DB_STORE);
-          const req = store.getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => resolve([]);
-        });
+        const raw = document.getElementById('embedded-catalog-data').textContent;
+        return JSON.parse(raw);
       } catch (e) {
-        console.error('IndexedDB load error:', e);
+        console.error('Failed to parse embedded items', e);
         return [];
       }
     }
 
-    async function saveAllToDB() {
+    function loadItems() {
+      const embeddedItems = getEmbeddedItems();
       try {
-        const db = await openDB();
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        const store = tx.objectStore(DB_STORE);
-        store.clear();
-        items.forEach(item => store.put(item));
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsedLocal = JSON.parse(saved);
+          if (Array.isArray(parsedLocal) && parsedLocal.length > 0) {
+            const byId = new Map(embeddedItems.map(it => [it.id, it]));
+            const merged = parsedLocal
+              .filter(it => it.id !== 'item_pulse_generator')
+              .map(it => {
+                const fresh = byId.get(it.id);
+                if (fresh) {
+                  return {
+                    ...fresh,
+                    image: it.image || fresh.image || '',
+                    recipes: Array.isArray(it.recipes) ? it.recipes : (fresh.recipes || []),
+                    createdAt: it.createdAt || fresh.createdAt
+                  };
+                }
+                return it;
+              });
+            const existingIds = new Set(merged.map(it => it.id));
+            embeddedItems.forEach(fresh => {
+              if (!existingIds.has(fresh.id)) {
+                merged.push(fresh);
+              }
+            });
+            items = merged;
+            saveItems();
+            return;
+          }
+        }
       } catch (e) {
-        console.error('IndexedDB save error:', e);
+        console.warn('LocalStorage read failed, falling back to embedded data', e);
+      }
+      items = embeddedItems;
+      saveItems();
+    }
+
+    function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {
+        showToast('浏览器本地存储空间不足，建议点击「保存独立 HTML」备份');
       }
     }
 
-    async function loadFromStorage() {
-      const dbItems = await loadFromDB();
-      if (dbItems && dbItems.length > 0) {
-        const normalized = dbItems.map(item => ({
-          ...item,
-          imageUrl: item.imageUrl || (Array.isArray(item.images) && item.images[0]) || '',
-          recipeImages: Array.isArray(item.recipeImages) ? item.recipeImages : (item.recipeImageUrl ? [item.recipeImageUrl] : [])
-        }));
-        const existingMap = new Map(normalized.map(i => [i.id, i]));
-        DEFAULT_ITEMS.forEach(def => {
-          if (!existingMap.has(def.id)) {
-            existingMap.set(def.id, { ...def });
-          }
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastText');
+      text.textContent = msg;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function renderCategoryBar() {
+      const bar = document.getElementById('categoryBar');
+      bar.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const isActive = activeCategory === cat.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isActive
+          ? 'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#C8963E] text-white shadow-xs flex items-center gap-1.5'
+          : 'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-[#E2D6C0] text-[#5C482C] hover:bg-[#FAF4E6] flex items-center gap-1.5';
+        btn.innerHTML = `<span>${cat.icon}</span><span>${cat.label}</span>`;
+        btn.addEventListener('click', () => {
+          activeCategory = cat.id;
+          renderCategoryBar();
+          renderCatalog();
         });
-        items = Array.from(existingMap.values());
-        await saveAllToDB();
+        bar.appendChild(btn);
+      });
+    }
+
+    function getFilteredAndSortedItems() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = items.filter(it => {
+        if (activeCategory !== 'all' && it.category !== activeCategory) return false;
+        if (stressFilterValue !== 'all' && it.stressType !== stressFilterValue) return false;
+        if (q) {
+          const matchName = (it.name || '').toLowerCase().includes(q);
+          const matchReg = (it.registryId || '').toLowerCase().includes(q);
+          if (!matchName && !matchReg) return false;
+        }
+        return true;
+      });
+
+      const sorted = [...filtered];
+      if (sortMode === 'jei') {
+        sorted.sort((a, b) => {
+          const catA = CATEGORY_ORDER[a.category] || 99;
+          const catB = CATEGORY_ORDER[b.category] || 99;
+          if (catA !== catB) return catA - catB;
+          const keyA = JEI_ASSOC_SORT_KEY[a.registryId] || (a.registryId || a.name || '').replace(/^create:/, '').toLowerCase();
+          const keyB = JEI_ASSOC_SORT_KEY[b.registryId] || (b.registryId || b.name || '').replace(/^create:/, '').toLowerCase();
+          if (keyA < keyB) return -1;
+          if (keyA > keyB) return 1;
+          return (a.jeiOrder || 999) - (b.jeiOrder || 999);
+        });
+      } else if (sortMode === 'az') {
+        sorted.sort((a, b) => {
+          const idA = (a.registryId || a.name || '').replace(/^create:/, '').toLowerCase();
+          const idB = (b.registryId || b.name || '').replace(/^create:/, '').toLowerCase();
+          return idA.localeCompare(idB);
+        });
+      } else if (sortMode === 'newest') {
+        sorted.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+      } else if (sortMode === 'oldest') {
+        sorted.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      }
+
+      return sorted;
+    }
+
+    function renderCatalog() {
+      const list = getFilteredAndSortedItems();
+      const grid = document.getElementById('cardsGrid');
+      const empty = document.getElementById('emptyState');
+      const countBadge = document.getElementById('itemCountBadge');
+
+      countBadge.textContent = `${list.length} 项`;
+      grid.innerHTML = '';
+
+      if (list.length === 0) {
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
         return;
       }
 
-      items = DEFAULT_ITEMS.map(def => ({ ...def }));
-      await saveAllToDB();
+      grid.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      list.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'card-elevated rounded-2xl overflow-hidden flex flex-col cursor-pointer select-none';
+
+        const imgHtml = item.image
+          ? `<div class="w-24 h-24 rounded-xl bg-[#8B8B8B]/90 border border-[#727272] shadow-inner flex items-center justify-center p-2">
+               <img src="${item.image}" alt="${item.name}" class="w-full h-full object-contain pixel-art" />
+             </div>`
+          : `<div class="flex flex-col items-center justify-center">
+               <div class="w-12 h-12 rounded-2xl bg-[#FBF1DC] border border-[#E8D2A4] flex items-center justify-center mb-1.5 shadow-2xs">
+                 <svg class="w-6 h-6 text-[#9C7B44]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                   <circle cx="12" cy="12" r="3"></circle>
+                   <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                 </svg>
+               </div>
+               <span class="text-[11px] font-medium text-[#A49784]">图片待添加</span>
+             </div>`;
+
+        card.innerHTML = `
+          <div class="relative bg-[#F9F7F3] border-b border-dashed border-[#E6DCCB] h-40 flex items-center justify-center p-4">
+            <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-lg bg-white border border-[#E4D9C5] text-[11px] font-semibold text-[#6F5D43] shadow-2xs">${item.category}</span>
+            ${imgHtml}
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="title-banner px-3 py-1.5 rounded-r-lg mb-2.5 flex items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-[#4A2E0B] truncate">${item.name}</h3>
+            </div>
+            <p class="text-xs text-[#4C3F2F] leading-relaxed line-clamp-3 flex-1">${item.description}</p>
+            <div class="mt-3 pt-2.5 border-t border-[#F2ECE0] flex items-center justify-between text-[11px] text-[#9A896F]">
+              <span class="font-mono truncate max-w-[65%]">${item.registryId}</span>
+              <span>${(item.recipes && item.recipes.length > 0) ? `🔨 ${item.recipes.length} 配方` : '查看详情 →'}</span>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => openDetailView(item.id));
+        grid.appendChild(card);
+      });
     }
 
-    // =========================================================================
-    // CUSTOM CONFIRM DIALOG & TOAST & UTILS
-    // =========================================================================
-    let confirmCallback = null;
+    function stopRecipeCarousel() {
+      if (recipeAutoTimer) {
+        clearInterval(recipeAutoTimer);
+        recipeAutoTimer = null;
+      }
+    }
+
+    function renderRecipeSection(item) {
+      stopRecipeCarousel();
+      const isCreativeOnly = item.category === '创造模式' || item.id === 'item_creative_motor' || item.id === 'item_creative_fluid_tank';
+      const creativeNotice = document.getElementById('creativeOnlyNotice');
+      const regularArea = document.getElementById('regularRecipeArea');
+      const counterText = document.getElementById('recipeCounterText');
+
+      if (isCreativeOnly) {
+        creativeNotice.classList.remove('hidden');
+        regularArea.classList.add('hidden');
+        counterText.textContent = '创造模式专属';
+        return;
+      }
+
+      creativeNotice.classList.add('hidden');
+      regularArea.classList.remove('hidden');
+
+      const recipes = Array.isArray(item.recipes) ? item.recipes : [];
+      counterText.textContent = `共 ${recipes.length} 种配方 · 循环轮播`;
+
+      const carouselBox = document.getElementById('recipeCarouselBox');
+      if (recipes.length === 0) {
+        carouselBox.classList.add('hidden');
+        return;
+      }
+
+      carouselBox.classList.remove('hidden');
+      if (activeRecipeIdx >= recipes.length) activeRecipeIdx = 0;
+
+      const updateSlide = () => {
+        const imgEl = document.getElementById('recipeActiveImg');
+        imgEl.src = recipes[activeRecipeIdx];
+        const dotsWrap = document.getElementById('recipeDots');
+        dotsWrap.innerHTML = '';
+        recipes.forEach((_, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = idx === activeRecipeIdx
+            ? 'w-5 h-2 rounded-full bg-[#C8963E] transition-all'
+            : 'w-2 h-2 rounded-full bg-[#D9CCB4] hover:bg-[#B89B67] transition-all';
+          dot.addEventListener('click', () => {
+            activeRecipeIdx = idx;
+            updateSlide();
+          });
+          dotsWrap.appendChild(dot);
+        });
+      };
+
+      updateSlide();
+
+      if (recipes.length > 1) {
+        recipeAutoTimer = setInterval(() => {
+          activeRecipeIdx = (activeRecipeIdx + 1) % recipes.length;
+          updateSlide();
+        }, 3200);
+      }
+    }
+
+    function openDetailView(itemId) {
+      const item = items.find(it => it.id === itemId);
+      if (!item) return;
+
+      currentDetailId = itemId;
+      activeRecipeIdx = 0;
+
+      document.getElementById('detailCategoryBadge').textContent = item.category;
+      document.getElementById('detailRegistryBadge').textContent = item.registryId;
+      document.getElementById('detailStressBadge').textContent = item.stressDetail || '常规组件';
+      document.getElementById('detailTitle').textContent = item.name;
+      document.getElementById('detailDescription').textContent = item.description;
+
+      const matWrap = document.getElementById('detailMaterialsWrap');
+      const matList = document.getElementById('detailMaterialsList');
+      matList.innerHTML = '';
+      if (Array.isArray(item.materials) && item.materials.length > 0) {
+        matWrap.classList.remove('hidden');
+        item.materials.forEach(m => {
+          const tag = document.createElement('span');
+          tag.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-[#FAF5EA] text-[#5C4524] border border-[#E6D8BE]';
+          tag.textContent = m;
+          matList.appendChild(tag);
+        });
+      } else {
+        matWrap.classList.add('hidden');
+      }
+
+      const imgEl = document.getElementById('detailImageEl');
+      const placeholder = document.getElementById('detailImagePlaceholder');
+      const imgBox = document.getElementById('detailImageBox');
+      if (item.image) {
+        imgEl.src = item.image;
+        imgEl.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        imgBox.classList.remove('bg-[#FBF9F4]');
+        imgBox.classList.add('bg-[#8B8B8B]');
+      } else {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        imgBox.classList.add('bg-[#FBF9F4]');
+        imgBox.classList.remove('bg-[#8B8B8B]');
+      }
+
+      renderRecipeSection(item);
+
+      document.getElementById('catalogView').classList.add('hidden');
+      document.getElementById('detailView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeDetailView() {
+      stopRecipeCarousel();
+      currentDetailId = null;
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('catalogView').classList.remove('hidden');
+      renderCatalog();
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openItemModal(editItem = null) {
+      const modal = document.getElementById('itemModal');
+      const title = document.getElementById('modalTitle');
+      const preview = document.getElementById('modalImagePreview');
+      modalTempImage = '';
+      document.getElementById('fieldImageInput').value = '';
+
+      if (editItem) {
+        title.textContent = `编辑条目 · ${editItem.name}`;
+        document.getElementById('editItemId').value = editItem.id;
+        document.getElementById('fieldName').value = editItem.name;
+        document.getElementById('fieldRegistryId').value = editItem.registryId;
+        document.getElementById('fieldCategory').value = editItem.category;
+        document.getElementById('fieldStressType').value = editItem.stressType || 'none';
+        document.getElementById('fieldStressDetail').value = editItem.stressDetail || '';
+        document.getElementById('fieldMaterials').value = (editItem.materials || []).join(', ');
+        document.getElementById('fieldDescription').value = editItem.description || '';
+        if (editItem.image) {
+          modalTempImage = editItem.image;
+          preview.src = editItem.image;
+          preview.classList.remove('hidden');
+        } else {
+          preview.classList.add('hidden');
+        }
+      } else {
+        title.textContent = '录入新图鉴条目';
+        document.getElementById('editItemId').value = '';
+        document.getElementById('itemForm').reset();
+        preview.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeItemModal() {
+      document.getElementById('itemModal').classList.add('hidden');
+    }
 
     function openConfirmDialog(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmMessage').textContent = message;
-      confirmCallback = onConfirm;
-      const modal = document.getElementById('confirmModal');
       modal.classList.remove('hidden');
-      modal.classList.add('flex');
+
+      const okBtn = document.getElementById('confirmOkBtn');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
     }
 
-    function closeConfirmDialog() {
-      const modal = document.getElementById('confirmModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      confirmCallback = null;
-    }
-
-    document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmDialog);
-    document.getElementById('confirmOkBtn').addEventListener('click', () => {
-      if (typeof confirmCallback === 'function') {
-        confirmCallback();
-      }
-      closeConfirmDialog();
+    document.getElementById('brandHomeBtn').addEventListener('click', () => {
+      if (currentDetailId) closeDetailView();
     });
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const styles = {
-        success: 'bg-emerald-50 border-emerald-400 text-emerald-900',
-        error: 'bg-red-50 border-red-400 text-red-900',
-        info: 'bg-amber-50 border-brass-500 text-amber-950'
-      };
-      const icons = {
-        success: 'fa-circle-check text-emerald-600',
-        error: 'fa-circle-exclamation text-red-600',
-        info: 'fa-gear text-brass-600'
-      };
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
-      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 2800);
-    }
+    document.getElementById('backToCatalogBtn').addEventListener('click', closeDetailView);
 
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+      renderCatalog();
+    });
 
-    function closeHtmlExportModal() {
-      const modal = document.getElementById('htmlExportModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderCatalog();
+    });
 
-    function copyExportedHtmlFromModal() {
-      const textarea = document.getElementById('exportedHtmlTextarea');
-      textarea.focus();
-      textarea.select();
-      textarea.setSelectionRange(0, textarea.value.length);
-      try {
-        document.execCommand('copy');
-        showToast('已完整复制带所有图片的 HTML 代码！', 'success');
-      } catch (e) {
-        showToast('请长按文本框选择「全选 -> 拷贝」', 'info');
+    document.getElementById('stressFilter').addEventListener('change', e => {
+      stressFilterValue = e.target.value;
+      renderCatalog();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      sortMode = e.target.value;
+      renderCatalog();
+    });
+
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      activeCategory = 'all';
+      searchQuery = '';
+      stressFilterValue = 'all';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('stressFilter').value = 'all';
+      renderCategoryBar();
+      renderCatalog();
+    });
+
+    document.getElementById('detailImageBox').addEventListener('click', () => {
+      document.getElementById('detailIconInput').click();
+    });
+
+    document.getElementById('detailIconInput').addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !currentDetailId) return;
+      const dataUrl = await readFileAsDataURL(file);
+      const idx = items.findIndex(it => it.id === currentDetailId);
+      if (idx !== -1) {
+        items[idx].image = dataUrl;
+        items[idx].updatedAt = Date.now();
+        saveItems();
+        openDetailView(currentDetailId);
+        showToast('物品贴图已更新');
       }
-    }
+      e.target.value = '';
+    });
+
+    document.getElementById('recipeUploadDropzone').addEventListener('click', () => {
+      document.getElementById('recipeFilesInput').click();
+    });
+
+    document.getElementById('recipeFilesInput').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0 || !currentDetailId) return;
+      const idx = items.findIndex(it => it.id === currentDetailId);
+      if (idx === -1) return;
+
+      const urls = await Promise.all(files.map(readFileAsDataURL));
+      if (!Array.isArray(items[idx].recipes)) items[idx].recipes = [];
+      items[idx].recipes.push(...urls);
+      items[idx].updatedAt = Date.now();
+      saveItems();
+      activeRecipeIdx = items[idx].recipes.length - 1;
+      renderRecipeSection(items[idx]);
+      showToast(`已添加 ${urls.length} 张合成方式图片`);
+      e.target.value = '';
+    });
+
+    document.getElementById('prevRecipeBtn').addEventListener('click', () => {
+      const item = items.find(it => it.id === currentDetailId);
+      if (!item || !item.recipes || item.recipes.length === 0) return;
+      activeRecipeIdx = (activeRecipeIdx - 1 + item.recipes.length) % item.recipes.length;
+      renderRecipeSection(item);
+    });
+
+    document.getElementById('nextRecipeBtn').addEventListener('click', () => {
+      const item = items.find(it => it.id === currentDetailId);
+      if (!item || !item.recipes || item.recipes.length === 0) return;
+      activeRecipeIdx = (activeRecipeIdx + 1) % item.recipes.length;
+      renderRecipeSection(item);
+    });
+
+    document.getElementById('deleteRecipeImgBtn').addEventListener('click', () => {
+      const idx = items.findIndex(it => it.id === currentDetailId);
+      if (idx === -1 || !items[idx].recipes) return;
+      items[idx].recipes.splice(activeRecipeIdx, 1);
+      items[idx].updatedAt = Date.now();
+      if (activeRecipeIdx >= items[idx].recipes.length) activeRecipeIdx = 0;
+      saveItems();
+      renderRecipeSection(items[idx]);
+      showToast('已删除当前合成图');
+    });
+
+    document.getElementById('detailEditBtn').addEventListener('click', () => {
+      const item = items.find(it => it.id === currentDetailId);
+      if (item) openItemModal(item);
+    });
+
+    document.getElementById('detailDeleteBtn').addEventListener('click', () => {
+      const item = items.find(it => it.id === currentDetailId);
+      if (!item) return;
+      openConfirmDialog('删除图鉴条目', `确定要删除「${item.name}」吗？此操作无法撤销。`, () => {
+        items = items.filter(it => it.id !== item.id);
+        saveItems();
+        closeDetailView();
+        showToast('条目已删除');
+      });
+    });
+
+    document.getElementById('openAddModalBtn').addEventListener('click', () => openItemModal(null));
+    document.getElementById('closeModalBtn').addEventListener('click', closeItemModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeItemModal);
+
+    document.getElementById('fieldImageInput').addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      modalTempImage = await readFileAsDataURL(file);
+      const preview = document.getElementById('modalImagePreview');
+      preview.src = modalTempImage;
+      preview.classList.remove('hidden');
+    });
+
+    document.getElementById('itemForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('editItemId').value;
+      const name = document.getElementById('fieldName').value.trim();
+      const registryId = document.getElementById('fieldRegistryId').value.trim();
+      const category = document.getElementById('fieldCategory').value;
+      const stressType = document.getElementById('fieldStressType').value;
+      const stressDetail = document.getElementById('fieldStressDetail').value.trim() || '常规机械组件';
+      const materials = document.getElementById('fieldMaterials').value
+        .split(/[,，]/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      const description = document.getElementById('fieldDescription').value.trim();
+      const now = Date.now();
+
+      if (editId) {
+        const idx = items.findIndex(it => it.id === editId);
+        if (idx !== -1) {
+          items[idx] = {
+            ...items[idx],
+            name,
+            registryId,
+            category,
+            stressType,
+            stressDetail,
+            materials,
+            description,
+            image: modalTempImage || items[idx].image,
+            updatedAt: now
+          };
+          saveItems();
+          closeItemModal();
+          if (currentDetailId === editId) openDetailView(editId);
+          else renderCatalog();
+          showToast('图鉴条目已更新');
+        }
+      } else {
+        const duplicate = items.find(it => it.name === name || it.registryId.toLowerCase() === registryId.toLowerCase());
+        if (duplicate) {
+          showToast(`提示：图鉴中已存在「${duplicate.name}」(${duplicate.category})`);
+        }
+        const newItem = {
+          id: 'item_custom_' + now,
+          jeiOrder: 500 + items.length,
+          name,
+          registryId,
+          category,
+          stressType,
+          stressDetail,
+          image: modalTempImage,
+          pixelated: true,
+          materials,
+          recipes: [],
+          description,
+          createdAt: now,
+          updatedAt: now
+        };
+        items.push(newItem);
+        saveItems();
+        closeItemModal();
+        renderCatalog();
+        showToast(`已成功录入「${name}」`);
+      }
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `create_compendium_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 JSON 数据备份');
+    });
+
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      document.getElementById('jsonFileInput').click();
+    });
+
+    document.getElementById('jsonFileInput').addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const imported = JSON.parse(text);
+        if (!Array.isArray(imported)) throw new Error('Invalid JSON');
+        items = imported;
+        saveItems();
+        if (currentDetailId) closeDetailView();
+        else renderCatalog();
+        showToast(`成功导入 ${items.length} 项图鉴数据`);
+      } catch (err) {
+        showToast('JSON 格式解析失败，请检查文件');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('exportHtmlBtn').addEventListener('click', () => {
+      const clone = document.documentElement.cloneNode(true);
+      const dataScript = clone.querySelector('#embedded-catalog-data');
+      if (dataScript) {
+        dataScript.textContent = '\n' + JSON.stringify(items, null, 2) + '\n';
+      }
+      const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Create_机械动力图鉴_${new Date().toISOString().slice(0, 10)}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已打包下载包含全部贴图与配方的独立 HTML');
+    });
+
+    document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+      openConfirmDialog('恢复默认预置数据', '确定要恢复为最新预置的《机械动力》完整图鉴数据吗？自定义上传的图片将被清空（建议先导出 JSON 备份）。', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        items = getEmbeddedItems();
+        saveItems();
+        if (currentDetailId) closeDetailView();
+        else renderCatalog();
+        showToast(`已恢复默认图鉴（共 ${items.length} 项）`);
+      });
+    });
+
+    loadItems();
+    renderCategoryBar();
+    renderCatalog();
   </script>
 </body>
 </html>
