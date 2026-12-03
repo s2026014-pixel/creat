@@ -654,12 +654,31 @@
       }
     }
 
-    function loadItems() {
+    const IDB_NAME = 'CreateCompendiumDB';
+    const IDB_STORE = 'itemsStore';
+
+    function openItemsDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadItems() {
       const embeddedItems = getEmbeddedItems();
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsedLocal = JSON.parse(saved);
+        const db = await openItemsDB();
+        const saved = await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        const rawData = saved || localStorage.getItem(STORAGE_KEY);
+        if (rawData) {
+          const parsedLocal = typeof rawData === 'string' ? JSON.parse(rawData) : rawData;
           if (Array.isArray(parsedLocal) && parsedLocal.length > 0) {
             const byId = new Map(embeddedItems.map(it => [it.id, it]));
             const merged = parsedLocal
@@ -676,31 +695,41 @@
                 }
                 return it;
               });
-            const existingIds = new Set(merged.map(it => it.id));
-            embeddedItems.forEach(fresh => {
-              if (!existingIds.has(fresh.id)) {
-                merged.push(fresh);
-              }
-            });
+            const localIds = new Set(merged.map(it => it.id));
+            for (const emb of embeddedItems) {
+              if (!localIds.has(emb.id)) merged.push(emb);
+            }
             items = merged;
-            saveItems();
+            if (!saved) await saveItems();
+            renderCategoryBar();
+            renderCatalog();
             return;
           }
         }
       } catch (e) {
-        console.warn('LocalStorage read failed, falling back to embedded data', e);
+        console.warn('Storage read failed, falling back to embedded data', e);
       }
       items = embeddedItems;
-      saveItems();
+      await saveItems();
+      renderCategoryBar();
+      renderCatalog();
     }
 
-    function saveItems() {
+    async function saveItems() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        const db = await openItemsDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(items, STORAGE_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       } catch (e) {
-        showToast('浏览器本地存储空间不足，建议点击「保存独立 HTML」备份');
+        showToast('存储失败，建议点击「保存独立 HTML」备份');
       }
     }
+
 
     function showToast(msg) {
       const box = document.getElementById('toastBox');
