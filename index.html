@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Create 机械动力图鉴</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -123,6 +125,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#4A2E0B]">Create 机械动力图鉴</h1>
             <span id="itemCountBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#F5E7C6] text-[#8C6220] border border-[#E4CCA0]">0 项</span>
+            <span id="cloudSyncBadge" class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-[#F3F6F1] text-[#3E6B2C] border border-[#D4E2CE]">☁️ 连接云端中...</span>
           </div>
           <p class="text-xs text-[#8A7960] mt-0.5">Create Mod 自定义方块、动力学组件与工艺档案库</p>
         </div>
@@ -285,7 +288,7 @@
 
   <footer class="mt-auto border-t border-[#E8DEC8] bg-[#FFFDF9]/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-[#94836A]">
-      <span>Create Mod Compendium · 数据自动保存于浏览器本地存储 (LocalStorage)</span>
+      <span>Create Mod Compendium · 数据已接入 Supabase 云端与本地双存储</span>
       <span>SU = Stress Units · RPM = Rotations Per Minute</span>
     </div>
   </footer>
@@ -491,6 +494,14 @@
   </script>
 
   <script>
+    // ================= Supabase 云端数据库配置 =================
+    const SUPABASE_URL = 'https://rjxnyodeqlpkeimosjv.supabase.co';
+    const SUPABASE_KEY = '这里粘贴你刚才复制的_sb_publishable_开头的密钥';
+    const SUPABASE_TABLE = 'Game_data';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let cloudRecordId = null;
+    // ==========================================================
+
     const STORAGE_KEY = 'create_mod_compendium_items_v1';
 
     const CATEGORIES = [
@@ -644,6 +655,17 @@
     let recipeAutoTimer = null;
     let modalTempImage = '';
 
+    function updateSyncStatus(text, isError = false) {
+      const badge = document.getElementById('cloudSyncBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      if (isError) {
+        badge.className = 'px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-[#FDF2F0] text-[#A13D2D] border border-[#E6B8B0]';
+      } else {
+        badge.className = 'px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-[#F3F6F1] text-[#3E6B2C] border border-[#D4E2CE]';
+      }
+    }
+
     function getEmbeddedItems() {
       try {
         const raw = document.getElementById('embedded-catalog-data').textContent;
@@ -666,8 +688,58 @@
       });
     }
 
+    function mergeWithEmbedded(parsedList, embeddedItems) {
+      const byId = new Map(embeddedItems.map(it => [it.id, it]));
+      const merged = parsedList
+        .filter(it => it.id !== 'item_pulse_generator')
+        .map(it => {
+          const fresh = byId.get(it.id);
+          if (fresh) {
+            return {
+              ...fresh,
+              image: it.image || fresh.image || '',
+              recipes: Array.isArray(it.recipes) ? it.recipes : (fresh.recipes || []),
+              createdAt: it.createdAt || fresh.createdAt
+            };
+          }
+          return it;
+        });
+      const localIds = new Set(merged.map(it => it.id));
+      for (const emb of embeddedItems) {
+        if (!localIds.has(emb.id)) merged.push(emb);
+      }
+      return merged;
+    }
+
     async function loadItems() {
       const embeddedItems = getEmbeddedItems();
+
+      // 1. 优先尝试从 Supabase 云端读取最新图鉴数据
+      try {
+        updateSyncStatus('☁️ 正在同步云端...');
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .select('id, data')
+          .order('id', { ascending: false })
+          .limit(1);
+
+        if (error) throw error;
+
+        if (data && data.length > 0 && data[0].data && Array.isArray(data[0].data.items)) {
+          cloudRecordId = data[0].id;
+          items = mergeWithEmbedded(data[0].data.items, embeddedItems);
+          await saveLocalOnly();
+          updateSyncStatus('☁️ 云端已同步');
+          renderCategoryBar();
+          renderCatalog();
+          return;
+        }
+      } catch (cloudErr) {
+        console.warn('Supabase 云端读取失败，回退至本地存储:', cloudErr.message);
+        updateSyncStatus('⚠️ 离线模式（未连接云端）', true);
+      }
+
+      // 2. 若云端为空或离线，读取本地 IndexedDB / LocalStorage
       try {
         const db = await openItemsDB();
         const saved = await new Promise((resolve, reject) => {
@@ -680,27 +752,8 @@
         if (rawData) {
           const parsedLocal = typeof rawData === 'string' ? JSON.parse(rawData) : rawData;
           if (Array.isArray(parsedLocal) && parsedLocal.length > 0) {
-            const byId = new Map(embeddedItems.map(it => [it.id, it]));
-            const merged = parsedLocal
-              .filter(it => it.id !== 'item_pulse_generator')
-              .map(it => {
-                const fresh = byId.get(it.id);
-                if (fresh) {
-                  return {
-                    ...fresh,
-                    image: it.image || fresh.image || '',
-                    recipes: Array.isArray(it.recipes) ? it.recipes : (fresh.recipes || []),
-                    createdAt: it.createdAt || fresh.createdAt
-                  };
-                }
-                return it;
-              });
-            const localIds = new Set(merged.map(it => it.id));
-            for (const emb of embeddedItems) {
-              if (!localIds.has(emb.id)) merged.push(emb);
-            }
-            items = merged;
-            if (!saved) await saveItems();
+            items = mergeWithEmbedded(parsedLocal, embeddedItems);
+            await saveItems(); // 顺便把本地已有数据初始化推送到 Supabase
             renderCategoryBar();
             renderCatalog();
             return;
@@ -709,13 +762,15 @@
       } catch (e) {
         console.warn('Storage read failed, falling back to embedded data', e);
       }
+
+      // 3. 全新初始化默认数据并上传云端
       items = embeddedItems;
       await saveItems();
       renderCategoryBar();
       renderCatalog();
     }
 
-    async function saveItems() {
+    async function saveLocalOnly() {
       try {
         const db = await openItemsDB();
         await new Promise((resolve, reject) => {
@@ -726,10 +781,45 @@
         });
         try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       } catch (e) {
-        showToast('存储失败，建议点击「保存独立 HTML」备份');
+        console.warn('本地保存失败:', e);
       }
     }
 
+    async function saveItems() {
+      // 先保存本地缓存确保不丢失
+      await saveLocalOnly();
+
+      // 再同步写入 Supabase 云端 Game_data 表
+      try {
+        updateSyncStatus('☁️ 正在上传云端...');
+        const payload = {
+          app: 'create_mod_compendium',
+          updatedAt: Date.now(),
+          items: items
+        };
+
+        if (cloudRecordId) {
+          const { error } = await supabaseClient
+            .from(SUPABASE_TABLE)
+            .update({ data: payload })
+            .eq('id', cloudRecordId);
+          if (error) throw error;
+        } else {
+          const { data, error } = await supabaseClient
+            .from(SUPABASE_TABLE)
+            .insert([{ data: payload }])
+            .select('id');
+          if (error) throw error;
+          if (data && data.length > 0) {
+            cloudRecordId = data[0].id;
+          }
+        }
+        updateSyncStatus('☁️ 云端已同步');
+      } catch (e) {
+        console.error('Supabase 同步失败:', e.message);
+        updateSyncStatus('⚠️ 云端同步失败（请检查 RLS 策略）', true);
+      }
+    }
 
     function showToast(msg) {
       const box = document.getElementById('toastBox');
@@ -989,23 +1079,22 @@
 
     function readFileAsDataURL(file) {
       return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = img.width;
-          canvas.height = img.height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          resolve(canvas.toDataURL('image/jpeg', 0.75));
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
         };
-        img.onerror = reject;
-        img.src = e.target.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
     }
 
@@ -1123,7 +1212,7 @@
         items[idx].updatedAt = Date.now();
         saveItems();
         openDetailView(currentDetailId);
-        showToast('物品贴图已更新');
+        showToast('物品贴图已更新并同步云端');
       }
       e.target.value = '';
     });
