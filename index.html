@@ -817,7 +817,7 @@
         updateSyncStatus('☁️ 云端已同步');
       } catch (e) {
         console.error('Supabase 同步失败:', e.message);
-        updateSyncStatus('⚠️ 云端同步失败（请检查 RLS 策略）', true);
+        updateSyncStatus('⚠️ ' + (e.message || JSON.stringify(e)), true);
       }
     }
 
